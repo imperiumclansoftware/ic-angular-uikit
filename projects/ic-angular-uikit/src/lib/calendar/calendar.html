@@ -1,0 +1,190 @@
+<div class="ui-cal__bar">
+  <div class="ui-cal__nav">
+    <button type="button" class="ui-cal__btn" (click)="goToday()">Aujourd’hui</button>
+    <button type="button" class="ui-cal__btn ui-cal__btn--icon" aria-label="Période précédente" title="Précédent" (click)="move(-1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+    </button>
+    <button type="button" class="ui-cal__btn ui-cal__btn--icon" aria-label="Période suivante" title="Suivant" (click)="move(1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </button>
+  </div>
+  <span class="ui-cal__title" [id]="baseId + '-title'" aria-live="polite">{{ title() }}</span>
+  @if (views().length > 1) {
+    <div class="ui-cal__views" role="group" aria-label="Vue">
+      @for (v of views(); track v) {
+        <button type="button" class="ui-cal__view" [attr.aria-pressed]="view() === v" (click)="view.set(v)">{{ viewLabels[v] }}</button>
+      }
+    </div>
+  }
+</div>
+
+<ng-template #content let-item>
+  @if (custom(); as tpl) {
+    <ng-container *ngTemplateOutlet="tpl.template; context: context(item)" />
+  } @else {
+    @if (time(item)) {
+      <span class="ui-cal__ev-time">{{ time(item) }}</span>
+    }
+    <span class="ui-cal__ev-title">{{ item.event.title }}</span>
+  }
+</ng-template>
+
+<section class="ui-cal__body" [attr.aria-label]="ariaLabel() + ' : ' + title()">
+  @switch (view()) {
+    @case ('month') {
+      <table class="ui-cal__month">
+        <thead>
+          <tr>
+            @for (name of weekdays(); track name; let i = $index) {
+              <th scope="col"><abbr [title]="name">{{ weekdaysShort()[i] }}</abbr></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (week of weeks(); track $index) {
+            <tr>
+              @for (day of week; track key(day)) {
+                @let items = byDay().get(key(day)) ?? [];
+                <td class="ui-cal__cell" [class.ui-cal__cell--outside]="!inMonth(day)" [class.ui-cal__cell--today]="isToday(day)">
+                  <div class="ui-cal__cell-head">
+                    <button type="button" class="ui-cal__daynum" [attr.aria-label]="dayLabel(day)" [attr.aria-current]="isToday(day) ? 'date' : null" (click)="openDay(day)">{{ day.getDate() }}</button>
+                    <button type="button" class="ui-cal__add" [attr.aria-label]="'Ajouter un événement le ' + long(day)" title="Ajouter" (click)="dateClick.emit({ date: day, allDay: true })">+</button>
+                  </div>
+                  @if (items.length) {
+                    <ul class="ui-cal__chips">
+                      @for (item of items.slice(0, maxPerDay()); track item.event.id) {
+                        @let cont = continues(item, day);
+                        <li>
+                          <button
+                            type="button"
+                            class="ui-cal__event ui-cal__chip"
+                            [class.ui-cal__chip--block]="item.allDay || cont.before || cont.after"
+                            [class.ui-cal__chip--before]="cont.before"
+                            [class.ui-cal__chip--after]="cont.after"
+                            [style.--_c]="item.event.color ?? null"
+                            [attr.aria-label]="label(item)"
+                            (click)="eventClick.emit(item.event)"
+                          >
+                            <ng-container *ngTemplateOutlet="content; context: { $implicit: item }" />
+                          </button>
+                        </li>
+                      }
+                      @if (items.length > maxPerDay()) {
+                        <li>
+                          <button type="button" class="ui-cal__more" [attr.aria-label]="(items.length - maxPerDay()) + ' autres événements le ' + long(day)" (click)="openDay(day)">
+                            + {{ items.length - maxPerDay() }} autre{{ items.length - maxPerDay() > 1 ? 's' : '' }}
+                          </button>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+    @case ('list') {
+      @if (agenda().length) {
+        @for (group of agenda(); track key(group.day)) {
+          <div class="ui-cal__group" [class.ui-cal__group--today]="isToday(group.day)">
+            <span class="ui-cal__group-title" role="heading" [attr.aria-level]="headingLevel()">{{ long(group.day) }}</span>
+            <ul class="ui-cal__rows">
+              @for (item of group.items; track item.event.id) {
+                <li>
+                  <button type="button" class="ui-cal__event ui-cal__row" [style.--_c]="item.event.color ?? null" [attr.aria-label]="label(item)" (click)="eventClick.emit(item.event)">
+                    <span class="ui-cal__row-time">{{ item.allDay ? 'Journée' : time(item) + ' – ' + endTime(item) }}</span>
+                    <span class="ui-cal__dot" aria-hidden="true"></span>
+                    <span class="ui-cal__row-title">
+                      <ng-container *ngTemplateOutlet="content; context: { $implicit: item }" />
+                    </span>
+                    @if (item.event.location) {
+                      <span class="ui-cal__row-place">{{ item.event.location }}</span>
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      } @else {
+        <p class="ui-cal__empty">Aucun événement en {{ title() }}.</p>
+      }
+    }
+    @default {
+      <div class="ui-cal__week" [style.--_days]="days().length">
+        <div class="ui-cal__head">
+          <span class="ui-cal__corner" aria-hidden="true"></span>
+          @for (day of days(); track key(day)) {
+            <div class="ui-cal__dayhead" [class.ui-cal__dayhead--today]="isToday(day)">
+              <button type="button" class="ui-cal__dayname" [attr.aria-label]="dayLabel(day)" [attr.aria-current]="isToday(day) ? 'date' : null" (click)="openDay(day)">
+                <span>{{ weekdaysShort()[(day.getDay() + 6) % 7] }}</span>
+                <strong>{{ day.getDate() }}</strong>
+              </button>
+              <button type="button" class="ui-cal__add" [attr.aria-label]="'Ajouter un événement le ' + long(day)" title="Ajouter" (click)="dateClick.emit({ date: day, allDay: true })">+</button>
+            </div>
+          }
+          <span class="ui-cal__corner ui-cal__corner--label" aria-hidden="true">Jour</span>
+          @for (day of days(); track key(day)) {
+            <div class="ui-cal__allday">
+              @for (item of allDayItems(day); track item.event.id) {
+                @let cont = continues(item, day);
+                <button
+                  type="button"
+                  class="ui-cal__event ui-cal__chip ui-cal__chip--block"
+                  [class.ui-cal__chip--before]="cont.before"
+                  [class.ui-cal__chip--after]="cont.after"
+                  [style.--_c]="item.event.color ?? null"
+                  [attr.aria-label]="label(item)"
+                  (click)="eventClick.emit(item.event)"
+                >
+                  <ng-container *ngTemplateOutlet="content; context: { $implicit: item }" />
+                </button>
+              }
+            </div>
+          }
+        </div>
+        <div class="ui-cal__scroll" tabindex="0" role="region" [attr.aria-label]="'Horaires : ' + title()">
+          <div class="ui-cal__time" [style.--_hours]="hours().length">
+            <div class="ui-cal__hours" aria-hidden="true">
+              @for (hour of hours(); track hour) {
+                <span>{{ hourLabel(hour) }}</span>
+              }
+            </div>
+            @for (day of days(); track key(day)) {
+              <!-- Clic sur un créneau libre (souris) ; au clavier : bouton « + » de l'en-tête du jour. -->
+              <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+              <div class="ui-cal__col" [class.ui-cal__col--today]="isToday(day)" (click)="onSlotClick($event, day)">
+                @for (p of timed().get(key(day)) ?? []; track p.item.event.id) {
+                  <button
+                    type="button"
+                    class="ui-cal__event ui-cal__block"
+                    [class.ui-cal__block--short]="p.height < 7"
+                    [class.ui-cal__block--clip-start]="p.clippedStart"
+                    [class.ui-cal__block--clip-end]="p.clippedEnd"
+                    [style.--_c]="p.item.event.color ?? null"
+                    [style.top.%]="p.top"
+                    [style.height.%]="p.height"
+                    [style.left.%]="(p.column / p.columns) * 100"
+                    [style.width.%]="100 / p.columns"
+                    [attr.aria-label]="label(p.item)"
+                    (click)="eventClick.emit(p.item.event)"
+                  >
+                    <ng-container *ngTemplateOutlet="content; context: { $implicit: p.item }" />
+                    @if (!custom() && p.item.event.location && p.height >= 10) {
+                      <span class="ui-cal__ev-place">{{ p.item.event.location }}</span>
+                    }
+                  </button>
+                }
+                @if (isToday(day) && nowTop() !== null) {
+                  <div class="ui-cal__now" [style.top.%]="nowTop()" aria-hidden="true"></div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  }
+</section>

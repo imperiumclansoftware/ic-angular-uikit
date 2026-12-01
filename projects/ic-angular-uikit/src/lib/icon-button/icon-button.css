@@ -1,0 +1,67 @@
+:host {
+  --_bg: transparent;
+  --_bg-hover: var(--ui-color-hover);
+  --_fg: var(--ui-color-text-muted);
+  --_border: transparent;
+  --_size: var(--ui-control-height-md);
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--_size);
+  height: var(--_size);
+  padding: 0;
+  border: 1px solid var(--_border);
+  border-radius: 50%;
+  background: var(--_bg);
+  color: var(--_fg);
+  font: inherit;
+  font-size: calc(var(--_size) * 0.45);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--ui-duration-fast) var(--ui-easing), color var(--ui-duration-fast) var(--ui-easing), transform var(--ui-duration-fast) var(--ui-easing);
+}
+:host(.ui-icon-button--square) { border-radius: var(--ui-icon-button-radius, var(--ui-radius-md)); }
+:host(.ui-icon-button--sm) { --_size: var(--ui-control-height-sm); }
+:host(.ui-icon-button--lg) { --_size: var(--ui-control-height-lg); }
+:host(:hover) { background: var(--_bg-hover); color: var(--_fg-hover, var(--_fg)); }
+:host(.ui-icon-button--ghost:hover) { color: var(--ui-color-text); }
+:host(:active) { transform: scale(0.94); }
+:host(:focus-visible) { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
+:host(:disabled), :host([aria-disabled='true']) { opacity: 0.5; cursor: not-allowed; transform: none; }
+:host(.ui-icon-button--loading) { pointer-events: none; }
+:host ::ng-deep svg { width: 1em; height: 1em; }
+
+:host(.ui-icon-button--primary) { --_bg: var(--ui-color-primary); --_bg-hover: var(--ui-color-primary-hover); --_fg: var(--ui-color-on-primary); }
+:host(.ui-icon-button--secondary) { --_bg: var(--ui-color-neutral-subtle); --_bg-hover: var(--ui-color-active); --_fg: var(--ui-color-neutral-text); }
+:host(.ui-icon-button--outline) { --_border: var(--ui-color-border-control); --_fg: var(--ui-color-text); }
+:host(.ui-icon-button--success) { --_bg: var(--ui-color-success); --_bg-hover: var(--ui-color-success-hover); --_fg: var(--ui-color-on-success); }
+:host(.ui-icon-button--warning) { --_bg: var(--ui-color-warning); --_bg-hover: var(--ui-color-warning-hover); --_fg: var(--ui-color-on-warning); }
+:host(.ui-icon-button--danger) { --_bg: var(--ui-color-danger); --_bg-hover: var(--ui-color-danger-hover); --_fg: var(--ui-color-on-danger); }
+
+/* Bouton bascule activé : fond et contour, pas seulement la couleur. */
+:host([aria-pressed='true']) { --_bg: var(--ui-color-primary-subtle); --_bg-hover: var(--ui-color-primary-subtle); --_fg: var(--ui-color-primary-text); --_border: var(--ui-color-primary); }
+
+.ui-icon-button__badge {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.2rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.25rem;
+  box-sizing: border-box;
+  border: 2px solid var(--ui-color-surface);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-danger);
+  color: var(--ui-color-on-danger);
+  font-size: 0.65rem;
+  font-weight: var(--ui-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.ui-icon-button__badge--dot { min-width: 0.75rem; width: 0.75rem; height: 0.75rem; padding: 0; }
+@media (prefers-reduced-motion: reduce) { :host(:active) { transform: none; } }

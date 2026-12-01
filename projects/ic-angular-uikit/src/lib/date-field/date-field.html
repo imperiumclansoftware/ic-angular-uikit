@@ -1,0 +1,89 @@
+@if (label()) {
+  <label class="ui-field__label" [for]="inputId">
+    {{ label() }}
+    @if (isRequired()) {
+      <span class="ui-field__required" aria-hidden="true">*</span>
+    }
+  </label>
+}
+<div #control class="ui-field__control ui-df__control">
+  <input
+    #input
+    class="ui-df__input"
+    type="text"
+    inputmode="numeric"
+    autocomplete="off"
+    [id]="inputId"
+    [value]="text()"
+    [placeholder]="placeholder() ?? (withTime() ? 'jj/mm/aaaa hh:mm' : 'jj/mm/aaaa')"
+    [disabled]="isDisabled()"
+    [readOnly]="readonly()"
+    [required]="isRequired()"
+    [attr.aria-invalid]="validation.state().status === 'invalid'"
+    [attr.aria-describedby]="messageId"
+    [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
+    aria-keyshortcuts="Alt+ArrowDown"
+    (input)="onInput($event)"
+    (focus)="focused.set(true)"
+    (blur)="onBlur()"
+    (keydown)="onInputKeydown($event)"
+  />
+  @if (value() && !isDisabled() && !readonly()) {
+    <button type="button" class="ui-df__btn" aria-label="Effacer la date" title="Effacer" (click)="clear()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  }
+  <button
+    type="button"
+    class="ui-df__btn ui-df__toggle"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="panelId"
+    [attr.aria-label]="toggleLabel()"
+    [title]="withTime() ? 'Calendrier et heure (Alt+↓)' : 'Calendrier (Alt+↓)'"
+    [disabled]="isDisabled() || readonly()"
+    (click)="togglePanel()"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" />
+      @if (withTime()) {
+        <circle cx="16.5" cy="16.5" r="3.5" fill="var(--ui-color-surface)" /><path d="M16.5 15v1.6l1 .8" />
+      }
+    </svg>
+  </button>
+</div>
+<ui-field-message [messageId]="messageId" [state]="validation.state()" [hint]="hint() ?? formatHint()" />
+<span class="ui-df__sr" aria-live="polite">{{ announcement() }}</span>
+
+<div
+  #panel
+  class="ui-df__panel"
+  popover="auto"
+  role="dialog"
+  [id]="panelId"
+  [attr.aria-label]="withTime() ? 'Choisir la date et l’heure' : 'Choisir une date'"
+  (toggle)="onToggle($event)"
+>
+  @if (open()) {
+    <ui-date-picker
+      [value]="pickerValue()"
+      [min]="minDate()"
+      [max]="maxDate()"
+      [dateFilter]="dateFilter()"
+      [weekNumbers]="weekNumbers()"
+      (dateSelected)="onPick($event)"
+    />
+    <div class="ui-df__foot">
+      @if (withTime()) {
+        <label class="ui-df__time">
+          Heure
+          <input type="time" [step]="minuteStep() * 60" [value]="timeValue()" (change)="onTime($event)" />
+        </label>
+      }
+      <button type="button" class="ui-df__link" (click)="today()">{{ withTime() ? 'Maintenant' : 'Aujourd’hui' }}</button>
+      @if (withTime()) {
+        <button type="button" class="ui-df__ok" (click)="confirm()">Valider</button>
+      }
+    </div>
+  }
+</div>

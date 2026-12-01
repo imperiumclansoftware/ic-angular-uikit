@@ -1,0 +1,79 @@
+<ng-template #dot let-step let-i="index">
+  <span class="ui-stepper__dot" aria-hidden="true">
+    @switch (stateOf(i)) {
+      @case ('done') {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+      }
+      @case ('error') {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 7v6M12 17h.01" /></svg>
+      }
+      @default {
+        @if (step.icon(); as name) {
+          <ui-icon [name]="name" />
+        } @else {
+          {{ i + 1 }}
+        }
+      }
+    }
+  </span>
+  <span class="ui-stepper__text">
+    <span class="ui-stepper__label">{{ step.label() }}</span>
+    @if (step.errorText()) {
+      <span class="ui-stepper__sub ui-stepper__sub--error">{{ step.errorText() }}</span>
+    } @else if (step.description()) {
+      <span class="ui-stepper__sub">{{ step.description() }}</span>
+    }
+    @if (step.optional()) {
+      <span class="ui-stepper__sub">Facultatif</span>
+    }
+  </span>
+  <span class="ui-stepper__sr">, étape {{ i + 1 }} sur {{ steps().length }}, {{ srState(i) }}</span>
+</ng-template>
+
+<ng-template #panel let-step let-i="index">
+  <div class="ui-stepper__panel" role="region" [id]="baseId + '-panel-' + i" [attr.aria-labelledby]="baseId + '-title-' + i">
+    <div class="ui-stepper__title" role="heading" [attr.aria-level]="headingLevel()" tabindex="-1" [id]="baseId + '-title-' + i">
+      <span class="ui-stepper__count">Étape {{ i + 1 }} sur {{ steps().length }}</span>
+      {{ step.label() }}
+    </div>
+    @if (step.lazyContent(); as lazy) {
+      <ng-container *ngTemplateOutlet="lazy.template" />
+    }
+    <ng-container *ngTemplateOutlet="step.bodyTemplate()" />
+  </div>
+</ng-template>
+
+<ol class="ui-stepper__list" [attr.aria-label]="ariaLabel()">
+  @for (step of steps(); track step; let i = $index) {
+    <li
+      class="ui-stepper__item"
+      [class]="'ui-stepper__item--' + stateOf(i)"
+      [class.ui-stepper__item--passed]="i < current()"
+      [attr.aria-current]="i === current() ? 'step' : null"
+    >
+      @if (headerOnly() || i === current()) {
+        <span class="ui-stepper__trigger ui-stepper__trigger--static">
+          <ng-container *ngTemplateOutlet="dot; context: { $implicit: step, index: i }" />
+        </span>
+      } @else {
+        <button
+          type="button"
+          class="ui-stepper__trigger"
+          [attr.aria-disabled]="!canSelect(i) || null"
+          [attr.aria-controls]="orientation() === 'horizontal' ? baseId + '-panel-' + current() : null"
+          (click)="select(i)"
+        >
+          <ng-container *ngTemplateOutlet="dot; context: { $implicit: step, index: i }" />
+        </button>
+      }
+      @if (orientation() === 'vertical' && !headerOnly() && i === current()) {
+        <ng-container *ngTemplateOutlet="panel; context: { $implicit: step, index: i }" />
+      }
+    </li>
+  }
+</ol>
+
+@if (orientation() === 'horizontal' && !headerOnly() && currentStep(); as step) {
+  <ng-container *ngTemplateOutlet="panel; context: { $implicit: step, index: current() }" />
+}
+<span class="ui-stepper__sr" aria-live="polite">{{ announcement() }}</span>

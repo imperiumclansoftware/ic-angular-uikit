@@ -1,0 +1,88 @@
+:host {
+  --_h: 2.5rem;
+  display: flex;
+  min-inline-size: 0;
+}
+:host-context(.ui-segmented--sm) { --_h: 2rem; }
+:host-context(.ui-segmented--lg) { --_h: 3rem; }
+:host-context(.ui-segmented--full) { flex: 1 0 auto; }
+
+.ui-segment__row {
+  position: relative;
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
+  min-block-size: calc(var(--_h) - 6px);
+  min-inline-size: calc(var(--_h) - 6px);
+  box-sizing: border-box;
+  padding: 0 var(--ui-space-3);
+  border-radius: var(--ui-segmented-radius, var(--ui-radius-full));
+  color: var(--ui-color-text-muted);
+  font-weight: var(--ui-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--ui-duration-fast) var(--ui-easing),
+    color var(--ui-duration-fast) var(--ui-easing),
+    box-shadow var(--ui-duration-fast) var(--ui-easing);
+}
+:host-context(.ui-segmented--sm) .ui-segment__row { padding-inline: var(--ui-space-2); font-size: var(--ui-font-size-xs); }
+:host-context(.ui-segmented--lg) .ui-segment__row { padding-inline: var(--ui-space-4); font-size: var(--ui-font-size-md); }
+:host-context(.ui-segmented--icon-only) .ui-segment__row { padding-inline: 0; }
+
+.ui-segment__row:hover { color: var(--ui-color-text); }
+:host(.ui-segment--checked) .ui-segment__row {
+  background: var(--ui-segmented-active-bg, var(--ui-color-primary-subtle));
+  color: var(--ui-segmented-active-color, var(--ui-color-primary-text));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-color-primary) 35%, transparent), var(--ui-shadow-sm);
+}
+:host(.ui-segment--disabled) .ui-segment__row { cursor: not-allowed; opacity: 0.5; }
+:host(.ui-segment--disabled) .ui-segment__row:hover { color: var(--ui-color-text-muted); }
+.ui-segment__row:has(.ui-segment__input:focus-visible) {
+  outline: 2px solid var(--ui-color-focus-ring);
+  outline-offset: 1px;
+}
+
+/* L'input natif couvre toute l'option : clic, focus et sémantique (radio / case à cocher) restent natifs. */
+.ui-segment__input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.ui-segment__icon { flex: none; font-size: 1.15em; }
+.ui-segment__label { overflow: hidden; text-overflow: ellipsis; }
+.ui-segment__label--hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ui-segment__badge {
+  min-inline-size: 1.25rem;
+  padding: 0 0.35rem;
+  box-sizing: border-box;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-color-neutral-subtle);
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-xs);
+  line-height: 1.25rem;
+  text-align: center;
+}
+:host(.ui-segment--checked) .ui-segment__badge { background: var(--ui-color-surface); }
+
+@media (forced-colors: active) {
+  :host(.ui-segment--checked) .ui-segment__row { outline: 2px solid CanvasText; outline-offset: -2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-segment__row { transition: none; }
+}

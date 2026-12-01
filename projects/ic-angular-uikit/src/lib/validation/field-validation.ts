@@ -64,6 +64,8 @@ export class UiFieldValidation implements DoCheck, AfterContentInit {
   private subscription: Subscription | null = null;
   private label: Signal<string | undefined> = signal(undefined);
   private componentMessages: UiErrorMessages = {};
+  /** Clés d'erreur affichées en priorité (par exemple `date` avant `required` pour une saisie illisible). */
+  private priority: readonly string[] = [];
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.subscription?.unsubscribe());
@@ -73,12 +75,13 @@ export class UiFieldValidation implements DoCheck, AfterContentInit {
    * Branche le composant hôte comme `ControlValueAccessor` du contrôle Angular.
    * @internal
    */
-  attach(accessor: ControlValueAccessor, options: { label?: Signal<string | undefined>; messages?: UiErrorMessages } = {}): void {
+  attach(accessor: ControlValueAccessor, options: { label?: Signal<string | undefined>; messages?: UiErrorMessages; priority?: readonly string[] } = {}): void {
     if (this.ngControl) {
       this.ngControl.valueAccessor = accessor;
     }
     this.label = options.label ?? this.label;
     this.componentMessages = options.messages ?? {};
+    this.priority = options.priority ?? [];
   }
 
   /** Contrôle Angular attaché, `null` si le champ est utilisé sans formulaire. */
@@ -161,7 +164,7 @@ export class UiFieldValidation implements DoCheck, AfterContentInit {
 
   private errorState(control: AbstractControl): UiFieldState {
     const errors = control.errors ?? {};
-    const key = Object.keys(errors)[0];
+    const key = this.priority.find((k) => k in errors) ?? Object.keys(errors)[0];
     if (!key) {
       return { status: 'invalid', message: this.config.fallbackMessage, errorKey: null };
     }

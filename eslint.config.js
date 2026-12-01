@@ -69,7 +69,10 @@ module.exports = defineConfig([
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
-    rules: {},
+    rules: {
+      // uiIconButton / uiFab / uiSpeedDialAction : `label` fournit le nom accessible (aria-label posé par le composant).
+      '@angular-eslint/template/elements-content': ['error', { allowList: ['label'] }],
+    },
   },
   {
     files: ['tools/**/*.mjs'],

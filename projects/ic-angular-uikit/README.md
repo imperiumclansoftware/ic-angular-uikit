@@ -84,11 +84,11 @@ export class Newsletter {
 | Catégorie | Composants |
 | --- | --- |
 | Mise en page | `ui-layout` + `ui-sidebar` (colonnes, rail, tiroir mobile), `ui-app-bar`, `ui-jumbotron` |
-| Actions | `uiButton` (7 variantes, icônes, chargement), `ui-toolbar`, `ui-context-menu` (clic droit, appui long, clavier) |
-| Formulaires | `ui-text-field`, `ui-textarea`, `ui-select`, `ui-checkbox`, `ui-radio-group`, `ui-switch`, `ui-file-upload`, `ui-file-picker` (choix dans une bibliothèque), `ui-media-picker`, `ui-rich-text-editor` (WYSIWYG, médias) |
-| Navigation | `ui-menu` + `ui-submenu` (vertical / horizontal, multi-niveaux), `ui-tabs` (horizontaux / verticaux) |
-| Affichage | `ui-file-manager` (gestionnaire de fichiers), `ui-media-gallery` (galerie et visionneuse), `ui-chat` (conversation avec une IA), `ui-image` (préchargement et loader), `ui-media-player` (musique, vidéos, YouTube / Vimeo) + `ui-mini-player`, `ui-rich-text` (HTML riche nettoyé), `ui-badge`, `ui-card`, `ui-carousel`, `ui-dashboard`, `ui-icon`, `ui-org-chart`, `ui-ribbon`, `ui-table` (recherche, filtres, pagination, export CSV / Excel / JSON), `ui-season-effects` |
-| Retours & superpositions | `ui-alert`, `ui-dialog`, `ui-loader` (loaders choisis globalement ou localement) |
+| Actions | `uiButton` (7 variantes, icônes, chargement), `uiIconButton` (icône seule, bascule, pastille), `uiFab` (bouton flottant, étendu) + `ui-speed-dial`, `ui-toolbar`, `ui-context-menu` (clic droit, appui long, clavier) |
+| Formulaires | `ui-text-field`, `ui-textarea`, `ui-select`, `ui-checkbox`, `ui-radio-group`, `ui-segmented-control` (choix unique ou multiple), `ui-switch`, `ui-date-field` (date, date et heure), `ui-date-range-field` (période), `ui-date-picker`, `ui-file-upload`, `ui-file-picker` (choix dans une bibliothèque), `ui-media-picker`, `ui-rich-text-editor` (WYSIWYG, médias) |
+| Navigation | `ui-menu` + `ui-submenu` (vertical / horizontal, multi-niveaux), `ui-tabs` (horizontaux / verticaux), `ui-stepper` (assistant en étapes), `ui-pager` (pagination) |
+| Affichage | `ui-calendar` (agenda), `ui-scheduler` (planning d'équipe), `ui-file-manager` (gestionnaire de fichiers), `ui-media-gallery` (galerie et visionneuse), `ui-chat` (conversation avec une IA), `ui-image` (préchargement et loader), `ui-media-player` (musique, vidéos, YouTube / Vimeo) + `ui-mini-player`, `ui-rich-text` (HTML riche nettoyé), `ui-badge`, `ui-card`, `ui-carousel`, `ui-dashboard`, `ui-icon`, `ui-org-chart`, `ui-ribbon`, `ui-table` (recherche, filtres, pagination, export CSV / Excel / JSON), `ui-season-effects` |
+| Retours & superpositions | `ui-alert`, `ui-dialog`, `ui-loader` (loaders choisis globalement ou localement), `ui-progress` (barre, cercle, jauge, segments, empilée) |
 | Imperium | `ui-arabesque-frame`, `ui-banner-header`, `ui-section-divider`, `ui-branch-badge`, `ui-member-card`, `ui-event-card`, `ui-feed-post`, `ui-stat-block`, `ui-ornament`, `ui-framed-avatar` |
 
 Chaque composant documente ses inputs, outputs, slots, variables CSS et exemples dans le
@@ -179,6 +179,18 @@ npm install @fontsource-variable/cinzel @fontsource-variable/inter @fontsource/u
   "node_modules/@fontsource/jetbrains-mono/400.css"
 ]
 ```
+
+## Dates, agenda et planning
+
+```html
+<ui-date-field label="Début" type="datetime" min="today" [minuteStep]="15" [formControl]="start" />
+<ui-calendar [events]="events" [(view)]="view" (eventClick)="open($event)" (dateClick)="create($event)" />
+<ui-scheduler [resources]="team" [events]="events" (slotClick)="create($event)" />
+```
+
+Les dates s'échangent au format des champs natifs (`AAAA-MM-JJ`, `AAAA-MM-JJTHH:mm`, heure locale) ; un événement
+(`UiCalendarEvent`) sert à la fois à l'agenda et au planning (`resourceIds` : personnes concernées).
+`rangeChange` donne la période affichée pour charger les événements depuis une API.
 
 ## Fichiers, galerie et médias dans l'éditeur
 

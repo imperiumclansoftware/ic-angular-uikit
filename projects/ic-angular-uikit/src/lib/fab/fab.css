@@ -1,0 +1,42 @@
+:host {
+  --_bg: var(--ui-color-primary);
+  --_bg-hover: var(--ui-color-primary-hover);
+  --_fg: var(--ui-color-on-primary);
+  --_size: 3.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-2);
+  box-sizing: border-box;
+  min-width: var(--_size);
+  height: var(--_size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-fab-radius, calc(var(--_size) * 0.3));
+  background: var(--_bg);
+  color: var(--_fg);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.22), 0 2px 4px rgb(0 0 0 / 0.16);
+  font: inherit;
+  font-size: calc(var(--_size) * 0.42);
+  font-weight: var(--ui-font-weight-medium);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--ui-duration-fast) var(--ui-easing), box-shadow var(--ui-duration-normal) var(--ui-easing), translate var(--ui-duration-normal) var(--ui-easing), min-width var(--ui-duration-normal) var(--ui-easing);
+}
+:host(.ui-fab--sm) { --_size: 2.5rem; }
+:host(.ui-fab--lg) { --_size: 4.5rem; }
+:host(.ui-fab--secondary) { --_bg: var(--ui-color-neutral); --_bg-hover: var(--ui-color-neutral-hover); --_fg: var(--ui-color-on-neutral); }
+:host(.ui-fab--surface) { --_bg: var(--ui-color-surface-raised); --_bg-hover: var(--ui-color-surface); --_fg: var(--ui-color-primary-text); }
+:host(:hover) { background: var(--_bg-hover); box-shadow: 0 10px 24px rgb(0 0 0 / 0.26), 0 3px 6px rgb(0 0 0 / 0.18); }
+:host(:active) { box-shadow: 0 3px 8px rgb(0 0 0 / 0.2); }
+:host(:focus-visible) { outline: 3px solid var(--ui-color-focus-ring); outline-offset: 3px; }
+:host(:disabled), :host([aria-disabled='true']) { opacity: 0.55; cursor: not-allowed; }
+:host ::ng-deep svg { width: 1em; height: 1em; }
+
+:host(.ui-fab--extended) { padding: 0 calc(var(--_size) * 0.36) 0 calc(var(--_size) * 0.3); }
+.ui-fab__label { overflow: hidden; font-size: calc(var(--_size) * 0.27); white-space: nowrap; max-width: 20rem; transition: max-width var(--ui-duration-normal) var(--ui-easing), opacity var(--ui-duration-normal) var(--ui-easing); }
+.ui-fab__label--hidden { max-width: 0; opacity: 0; margin-inline-start: calc(-1 * var(--ui-space-2)); }
+
+@media (prefers-reduced-motion: reduce) { :host, .ui-fab__label { transition: none; } }

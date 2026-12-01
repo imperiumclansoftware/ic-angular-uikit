@@ -1,0 +1,70 @@
+<div class="ui-dp__head">
+  <button type="button" class="ui-dp__nav" aria-label="Année précédente" title="Année précédente" [disabled]="prevDisabled()" (click)="moveMonth(-12)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5" /></svg>
+  </button>
+  <button type="button" class="ui-dp__nav" aria-label="Mois précédent" title="Mois précédent" [disabled]="prevDisabled()" (click)="moveMonth(-1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+  </button>
+  <span class="ui-dp__title" [id]="baseId + '-title'" aria-live="polite">{{ title() }}</span>
+  <button type="button" class="ui-dp__nav" aria-label="Mois suivant" title="Mois suivant" [disabled]="nextDisabled()" (click)="moveMonth(1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+  </button>
+  <button type="button" class="ui-dp__nav" aria-label="Année suivante" title="Année suivante" [disabled]="nextDisabled()" (click)="moveMonth(12)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 17 5-5-5-5M6 17l5-5-5-5" /></svg>
+  </button>
+</div>
+
+<!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+<table
+  class="ui-dp__grid"
+  role="grid"
+  [attr.aria-labelledby]="baseId + '-title'"
+  [attr.aria-multiselectable]="rangeMode() || null"
+  [class.ui-dp__grid--preview]="isPreview()"
+  (keydown)="onKeydown($event)"
+  (mouseleave)="hovered.set(null)"
+>
+  <thead>
+    <tr>
+      @if (weekNumbers()) {
+        <th scope="col" class="ui-dp__week"><abbr title="Numéro de semaine">Sem.</abbr></th>
+      }
+      @for (name of dayNames(); track name.long) {
+        <th scope="col"><abbr [title]="name.long">{{ name.short }}</abbr></th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of weeks(); track $index) {
+      <tr>
+        @if (weekNumbers()) {
+          <th scope="row" class="ui-dp__week"><span class="ui-dp__sr">Semaine </span>{{ week(row) }}</th>
+        }
+        @for (date of row; track iso(date)) {
+          <td
+            role="gridcell"
+            class="ui-dp__day"
+            [class.ui-dp__day--outside]="!inMonth(date)"
+            [class.ui-dp__day--today]="isToday(date)"
+            [class.ui-dp__day--selected]="isSelected(date) && !rangeMode()"
+            [class.ui-dp__day--in-range]="inRange(date)"
+            [class.ui-dp__day--range-start]="isRangeStart(date)"
+            [class.ui-dp__day--range-end]="isRangeEnd(date)"
+            [class.ui-dp__day--disabled]="!isEnabled(date)"
+            [attr.data-date]="iso(date)"
+            [attr.tabindex]="isFocused(date) ? 0 : -1"
+            [attr.aria-selected]="isSelected(date)"
+            [attr.aria-disabled]="!isEnabled(date) || null"
+            [attr.aria-current]="isToday(date) ? 'date' : null"
+            (click)="select(date)"
+            (focus)="focused.set(date)"
+            (mouseenter)="hovered.set(date)"
+          >
+            <span aria-hidden="true">{{ date.getDate() }}</span>
+            <span class="ui-dp__sr">{{ label(date) }}</span>
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+</table>

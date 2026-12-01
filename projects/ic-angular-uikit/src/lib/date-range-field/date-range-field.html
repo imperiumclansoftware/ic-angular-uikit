@@ -1,0 +1,113 @@
+@if (label()) {
+  <label class="ui-field__label" [id]="labelId" [for]="startId">
+    {{ label() }}
+    @if (isRequired()) {
+      <span class="ui-field__required" aria-hidden="true">*</span>
+    }
+  </label>
+}
+<div
+  #control
+  class="ui-field__control ui-df__control ui-drf__control"
+  role="group"
+  [attr.aria-labelledby]="label() ? labelId : null"
+  [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
+>
+  <input
+    #startInput
+    class="ui-df__input ui-drf__input"
+    type="text"
+    inputmode="numeric"
+    autocomplete="off"
+    placeholder="jj/mm/aaaa"
+    [id]="startId"
+    [value]="startText()"
+    [disabled]="isDisabled()"
+    [readOnly]="readonly()"
+    [required]="isRequired()"
+    [attr.aria-label]="startLabel()"
+    [attr.aria-invalid]="validation.state().status === 'invalid'"
+    [attr.aria-describedby]="messageId"
+    aria-keyshortcuts="Alt+ArrowDown"
+    (input)="onInput('start', $event)"
+    (focus)="focused.set(true)"
+    (blur)="onBlur('start')"
+    (keydown)="onKeydown('start', $event)"
+  />
+  <span class="ui-drf__sep" aria-hidden="true">→</span>
+  <input
+    #endInput
+    class="ui-df__input ui-drf__input"
+    type="text"
+    inputmode="numeric"
+    autocomplete="off"
+    placeholder="jj/mm/aaaa"
+    [id]="endId"
+    [value]="endText()"
+    [disabled]="isDisabled()"
+    [readOnly]="readonly()"
+    [required]="isRequired()"
+    [attr.aria-label]="endLabel()"
+    [attr.aria-invalid]="validation.state().status === 'invalid'"
+    [attr.aria-describedby]="messageId"
+    aria-keyshortcuts="Alt+ArrowDown"
+    (input)="onInput('end', $event)"
+    (focus)="focused.set(true)"
+    (blur)="onBlur('end')"
+    (keydown)="onKeydown('end', $event)"
+  />
+  @if (hasValue() && !isDisabled() && !readonly()) {
+    <button type="button" class="ui-df__btn" aria-label="Effacer la période" title="Effacer" (click)="clear()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  }
+  <button
+    type="button"
+    class="ui-df__btn ui-df__toggle"
+    aria-haspopup="dialog"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="panelId"
+    [attr.aria-label]="toggleLabel()"
+    title="Calendrier (Alt+↓)"
+    [disabled]="isDisabled() || readonly()"
+    (click)="togglePanel()"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M7 15h10" />
+    </svg>
+  </button>
+</div>
+<ui-field-message [messageId]="messageId" [state]="validation.state()" [hint]="hint() ?? defaultHint()" />
+<span class="ui-df__sr" aria-live="polite">{{ announcement() }}</span>
+
+<div #panel class="ui-df__panel ui-drf__panel" popover="auto" role="dialog" [id]="panelId" aria-label="Choisir la période" (toggle)="onToggle($event)">
+  @if (open()) {
+    <div class="ui-drf__body">
+      @if (visiblePresets().length) {
+        <div class="ui-drf__presets" role="group" aria-label="Raccourcis">
+          @for (preset of visiblePresets(); track preset.label) {
+            <button type="button" class="ui-drf__preset" [attr.aria-pressed]="isActivePreset(preset)" (click)="applyPreset(preset)">{{ preset.label }}</button>
+          }
+        </div>
+      }
+      <div class="ui-drf__main">
+        <p class="ui-drf__step" aria-hidden="true">{{ pickingEnd() ? 'Choisissez la date de fin' : 'Choisissez la date de début' }}</p>
+        <ui-date-picker
+          [ariaLabel]="pickingEnd() ? 'Calendrier, date de fin' : 'Calendrier, date de début'"
+          [rangeStart]="startDate()"
+          [rangeEnd]="pickingEnd() ? null : endDate()"
+          [startAt]="startDate() ?? endDate() ?? minDate()"
+          [min]="minDate()"
+          [max]="maxDate()"
+          [dateFilter]="pickerFilter()"
+          [weekNumbers]="weekNumbers()"
+          [today]="today()"
+          (dateSelected)="onPick($event)"
+        />
+      </div>
+    </div>
+    <div class="ui-df__foot">
+      <span class="ui-drf__summary">{{ summary() || '—' }}</span>
+    </div>
+  }
+</div>

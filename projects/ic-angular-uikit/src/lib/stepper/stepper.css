@@ -1,0 +1,121 @@
+:host {
+  --_on: var(--ui-stepper-color, var(--ui-color-primary));
+  --_dot: 2rem;
+  display: block;
+  container-type: inline-size;
+  color: var(--ui-color-text);
+  font-size: var(--ui-font-size-sm);
+}
+
+.ui-stepper__list { display: flex; margin: 0; padding: 0; list-style: none; }
+.ui-stepper__item { position: relative; display: flex; min-width: 0; }
+
+.ui-stepper__trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+button.ui-stepper__trigger { cursor: pointer; }
+button.ui-stepper__trigger:hover:not([aria-disabled]) { background: var(--ui-color-hover); }
+button.ui-stepper__trigger[aria-disabled] { cursor: not-allowed; }
+button.ui-stepper__trigger:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 1px; }
+
+.ui-stepper__dot {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--_dot);
+  height: var(--_dot);
+  box-sizing: border-box;
+  border: 2px solid var(--ui-color-border-control);
+  border-radius: 50%;
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text-muted);
+  font-weight: var(--ui-font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+.ui-stepper__dot svg { width: 1rem; height: 1rem; }
+.ui-stepper__item--current .ui-stepper__dot { border-color: var(--_on); color: var(--ui-color-primary-text); box-shadow: 0 0 0 3px var(--ui-color-primary-subtle); }
+.ui-stepper__item--done .ui-stepper__dot { border-color: var(--_on); background: var(--_on); color: var(--ui-color-on-primary); }
+.ui-stepper__item--error .ui-stepper__dot { border-color: var(--ui-color-danger); background: var(--ui-color-danger); color: var(--ui-color-on-danger, #fff); }
+
+.ui-stepper__text { display: flex; flex-direction: column; min-width: 0; }
+.ui-stepper__label { font-weight: var(--ui-font-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-stepper__item--todo .ui-stepper__label { color: var(--ui-color-text-muted); }
+.ui-stepper__item--current .ui-stepper__label { color: var(--ui-color-text); font-weight: var(--ui-font-weight-bold); }
+.ui-stepper__sub { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
+.ui-stepper__sub--error { color: var(--ui-color-danger-text, var(--ui-color-danger)); }
+
+/* ---------- Horizontal ---------- */
+:host(.ui-stepper--horizontal) .ui-stepper__list { align-items: flex-start; gap: var(--ui-space-2); }
+:host(.ui-stepper--horizontal) .ui-stepper__item { flex: 1 1 0; align-items: center; gap: var(--ui-space-2); }
+:host(.ui-stepper--horizontal) .ui-stepper__item:last-child { flex: 0 1 auto; }
+/* Trait de liaison entre les étapes (plein quand l'étape est franchie). */
+:host(.ui-stepper--horizontal) .ui-stepper__item:not(:last-child)::after {
+  content: '';
+  flex: 1 1 1rem;
+  min-width: 1rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ui-color-border);
+}
+:host(.ui-stepper--horizontal) .ui-stepper__item--passed:not(:last-child)::after { background: var(--_on); }
+
+:host(.ui-stepper--labels-bottom.ui-stepper--horizontal) .ui-stepper__trigger { flex-direction: column; text-align: center; }
+:host(.ui-stepper--labels-bottom.ui-stepper--horizontal) .ui-stepper__text { align-items: center; }
+:host(.ui-stepper--labels-bottom.ui-stepper--horizontal) .ui-stepper__item { align-items: flex-start; }
+:host(.ui-stepper--labels-bottom.ui-stepper--horizontal) .ui-stepper__item:not(:last-child)::after { margin-top: calc(var(--ui-space-1) + var(--_dot) / 2 - 1px); }
+
+/* Étroit : pastilles seules (le titre de l'étape courante est affiché au-dessus du contenu). */
+@container (max-width: 40rem) {
+  :host(.ui-stepper--horizontal) .ui-stepper__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :host(.ui-stepper--horizontal) .ui-stepper__item { gap: var(--ui-space-1); }
+  :host(.ui-stepper--horizontal) .ui-stepper__item:not(:last-child)::after { margin-top: 0; }
+  :host(.ui-stepper--horizontal) .ui-stepper__item { align-items: center !important; }
+}
+
+/* ---------- Vertical ---------- */
+:host(.ui-stepper--vertical) .ui-stepper__list { flex-direction: column; }
+:host(.ui-stepper--vertical) .ui-stepper__item { flex-direction: column; padding-bottom: var(--ui-space-2); }
+:host(.ui-stepper--vertical) .ui-stepper__item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--ui-space-1) + var(--_dot) + 0.25rem);
+  bottom: 0.25rem;
+  left: calc(var(--ui-space-2) + var(--_dot) / 2 - 1px);
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ui-color-border);
+}
+:host(.ui-stepper--vertical) .ui-stepper__item--passed:not(:last-child)::before { background: var(--_on); }
+:host(.ui-stepper--vertical) .ui-stepper__trigger { align-self: flex-start; }
+:host(.ui-stepper--vertical) .ui-stepper__panel { margin-inline-start: calc(var(--ui-space-2) + var(--_dot) + var(--ui-space-3)); padding: var(--ui-space-2) 0 var(--ui-space-4); }
+
+/* ---------- Contenu ---------- */
+.ui-stepper__panel { padding-top: var(--ui-space-5); }
+.ui-stepper__title { display: flex; flex-direction: column; margin-bottom: var(--ui-space-4); font-size: var(--ui-font-size-lg); font-weight: var(--ui-font-weight-bold); }
+.ui-stepper__title:focus { outline: none; }
+.ui-stepper__title:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; border-radius: var(--ui-radius-sm); }
+.ui-stepper__count { color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); font-weight: var(--ui-font-weight-medium); text-transform: uppercase; letter-spacing: 0.04em; }
+:host(.ui-stepper--vertical) .ui-stepper__title { display: none; }
+
+@media (forced-colors: active) {
+  .ui-stepper__item--current .ui-stepper__dot { outline: 2px solid Highlight; }
+}
+.ui-stepper__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

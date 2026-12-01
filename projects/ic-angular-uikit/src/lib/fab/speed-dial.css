@@ -1,0 +1,46 @@
+:host { display: inline-flex; align-items: center; gap: var(--ui-space-3); }
+:host(.ui-speed-dial--up) { flex-direction: column-reverse; align-items: flex-end; }
+:host(.ui-speed-dial--down) { flex-direction: column; align-items: flex-end; }
+:host(.ui-speed-dial--left) { flex-direction: row-reverse; }
+:host(.ui-speed-dial--right) { flex-direction: row; }
+:host(.ui-fab--bottom-start.ui-speed-dial--up), :host(.ui-fab--top-start.ui-speed-dial--down) { align-items: flex-start; }
+
+.ui-speed-dial__actions { display: flex; gap: var(--ui-space-2); }
+.ui-speed-dial__actions[hidden] { display: none; }
+:host(.ui-speed-dial--up) .ui-speed-dial__actions { flex-direction: column-reverse; align-items: flex-end; }
+:host(.ui-speed-dial--down) .ui-speed-dial__actions { flex-direction: column; align-items: flex-end; }
+:host(.ui-speed-dial--left) .ui-speed-dial__actions { flex-direction: row-reverse; }
+:host(.ui-fab--bottom-start) .ui-speed-dial__actions, :host(.ui-fab--top-start) .ui-speed-dial__actions { align-items: flex-start; }
+:host(.ui-speed-dial--open) .ui-speed-dial__actions { animation: ui-speed-dial-in var(--ui-duration-normal) var(--ui-easing); }
+
+.ui-speed-dial__trigger {
+  --_bg: var(--ui-color-primary);
+  --_bg-hover: var(--ui-color-primary-hover);
+  --_fg: var(--ui-color-on-primary);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-fab-radius, 1.05rem);
+  background: var(--_bg);
+  color: var(--_fg);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.22), 0 2px 4px rgb(0 0 0 / 0.16);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.ui-speed-dial__trigger--secondary { --_bg: var(--ui-color-neutral); --_bg-hover: var(--ui-color-neutral-hover); --_fg: var(--ui-color-on-neutral); }
+.ui-speed-dial__trigger--surface { --_bg: var(--ui-color-surface-raised); --_bg-hover: var(--ui-color-surface); --_fg: var(--ui-color-primary-text); }
+.ui-speed-dial__trigger:hover { background: var(--_bg-hover); }
+.ui-speed-dial__trigger:focus-visible { outline: 3px solid var(--ui-color-focus-ring); outline-offset: 3px; }
+.ui-speed-dial__trigger svg { width: 1em; height: 1em; }
+.ui-speed-dial__plus { transition: rotate var(--ui-duration-normal) var(--ui-easing); }
+:host(.ui-speed-dial--open) .ui-speed-dial__plus { rotate: 45deg; }
+
+@keyframes ui-speed-dial-in { from { opacity: 0; translate: 0 0.5rem; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-speed-dial__plus { transition: none; }
+  :host(.ui-speed-dial--open) .ui-speed-dial__actions { animation: none; }
+}

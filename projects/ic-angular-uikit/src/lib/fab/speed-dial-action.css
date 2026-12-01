@@ -1,0 +1,39 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-color-text);
+  font: inherit;
+  cursor: pointer;
+}
+:host-context(.ui-speed-dial--right) { flex-direction: row-reverse; }
+.ui-speed-dial-action__label {
+  padding: var(--ui-space-1) var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-color-surface-raised);
+  box-shadow: var(--ui-shadow-md);
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-font-weight-medium);
+  white-space: nowrap;
+}
+.ui-speed-dial-action__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-inline: 0.375rem;
+  border-radius: 50%;
+  background: var(--ui-color-surface-raised);
+  color: var(--ui-color-primary-text);
+  box-shadow: var(--ui-shadow-md);
+  font-size: 1.2rem;
+}
+.ui-speed-dial-action__icon ::ng-deep svg { width: 1em; height: 1em; }
+:host(:hover) .ui-speed-dial-action__icon, :host(:hover) .ui-speed-dial-action__label { background: var(--ui-color-surface); }
+:host(:focus-visible) { outline: none; }
+:host(:focus-visible) .ui-speed-dial-action__icon { outline: 3px solid var(--ui-color-focus-ring); outline-offset: 2px; }
+:host(:disabled) { opacity: 0.5; cursor: not-allowed; }

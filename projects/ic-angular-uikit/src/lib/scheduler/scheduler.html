@@ -1,0 +1,144 @@
+<div class="ui-sch__bar">
+  <div class="ui-sch__nav">
+    <button type="button" class="ui-sch__btn" (click)="goToday()">Aujourd’hui</button>
+    <button type="button" class="ui-sch__btn ui-sch__btn--icon" aria-label="Période précédente" title="Précédent" (click)="move(-1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+    </button>
+    <button type="button" class="ui-sch__btn ui-sch__btn--icon" aria-label="Période suivante" title="Suivant" (click)="move(1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+    </button>
+  </div>
+  <span class="ui-sch__title" aria-live="polite">{{ title() }}</span>
+  @if (views().length > 1) {
+    <div class="ui-sch__views" role="group" aria-label="Vue">
+      @for (v of views(); track v) {
+        <button type="button" class="ui-sch__view" [attr.aria-pressed]="view() === v" (click)="view.set(v)">{{ viewLabels[v] }}</button>
+      }
+    </div>
+  }
+</div>
+
+<div class="ui-sch__scroll" tabindex="0" role="region" [attr.aria-label]="ariaLabel() + ' : ' + title()" [style.--_units]="units()">
+  <div class="ui-sch__grid">
+    <div class="ui-sch__corner">Personnes</div>
+    <div class="ui-sch__axis" [attr.aria-hidden]="view() === 'day' ? true : null">
+      @if (view() === 'day') {
+        @for (hour of ticks(); track hour) {
+          <span class="ui-sch__tick">{{ hourLabel(hour) }}</span>
+        }
+      } @else {
+        @for (day of days(); track key(day)) {
+          <button
+            type="button"
+            class="ui-sch__tick ui-sch__tick--day"
+            [class.ui-sch__tick--today]="isToday(day)"
+            [class.ui-sch__tick--off]="isWeekend(day)"
+            [attr.aria-label]="'Afficher le ' + dayLabel(day)"
+            [attr.aria-current]="isToday(day) ? 'date' : null"
+            (click)="openDay(day)"
+          >
+            @if (view() === 'week') {
+              <span class="ui-sch__tick-name">{{ weekdaysShort()[(day.getDay() + 6) % 7] }}</span>
+            }
+            <strong>{{ day.getDate() }}</strong>
+          </button>
+        }
+      }
+    </div>
+
+    @for (section of sections(); track section.key) {
+      @if (section.header; as header) {
+        <!-- Groupe : en-tête (repliable) puis ses membres ; nommé par le nom du groupe. -->
+        <div class="ui-sch__section" role="group" [attr.aria-labelledby]="rowId(header) + '-name'">
+          <ng-container *ngTemplateOutlet="rowTpl; context: { $implicit: header, section: section }" />
+          @if (!section.collapsed) {
+            <div class="ui-sch__members" [id]="rowId(header) + '-members'">
+              @for (row of section.members; track row.key) {
+                <ng-container *ngTemplateOutlet="rowTpl; context: { $implicit: row }" />
+              } @empty {
+                <p class="ui-sch__empty ui-sch__empty--group">Aucune personne dans ce groupe.</p>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        @for (row of section.members; track row.key) {
+          <ng-container *ngTemplateOutlet="rowTpl; context: { $implicit: row }" />
+        }
+      }
+    } @empty {
+      <p class="ui-sch__empty">Aucune personne à afficher.</p>
+    }
+  </div>
+</div>
+
+<ng-template #rowTpl let-row let-section="section">
+  <div class="ui-sch__row" [class.ui-sch__row--group]="!!row.group" [class.ui-sch__row--collapsed]="section?.collapsed" [attr.role]="row.group ? null : 'group'" [attr.aria-labelledby]="row.group ? null : rowId(row) + '-name'">
+    <div class="ui-sch__res">
+      @if (row.group) {
+        <button
+          type="button"
+          class="ui-sch__toggle"
+          [attr.aria-expanded]="!section?.collapsed"
+          [attr.aria-controls]="section?.collapsed ? null : rowId(row) + '-members'"
+          [attr.aria-label]="(section?.collapsed ? 'Déplier ' : 'Replier ') + row.name"
+          (click)="toggleGroup(row.group.id)"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+      } @else {
+        <span class="ui-sch__avatar" [style.--_c]="row.color ?? null" aria-hidden="true">
+          @if (row.avatar) {
+            <img [src]="row.avatar" alt="" />
+          } @else {
+            {{ initials(row.name) }}
+          }
+        </span>
+      }
+      <span class="ui-sch__res-text">
+        <span class="ui-sch__res-name" [id]="rowId(row) + '-name'">{{ row.name }}</span>
+        @if (row.subtitle) {
+          <span class="ui-sch__res-sub">{{ row.subtitle }}{{ section?.collapsed ? ' · replié' : '' }}</span>
+        }
+      </span>
+      <span class="ui-sch__res-count">
+        <span aria-hidden="true">{{ row.count || '' }}</span>
+        <span class="ui-sch__sr">, {{ row.count ? row.count + ' événement' + (row.count > 1 ? 's' : '') : 'aucun événement' }}</span>
+      </span>
+      <button type="button" class="ui-sch__add" [attr.aria-label]="'Ajouter pour ' + row.name" title="Ajouter" (click)="addFor(row)">+</button>
+    </div>
+    <!-- Clic sur un créneau libre (souris) ; au clavier : bouton « + » de la ligne. -->
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+    <div class="ui-sch__track" [style.--_lanes]="row.lanes" (click)="onTrackClick($event, row)">
+      @for (zone of offHours(); track $index) {
+        <span class="ui-sch__off" [style.left.%]="zone.left" [style.width.%]="zone.width" aria-hidden="true"></span>
+      }
+      @if (!row.placements.length && !row.group) {
+        <span class="ui-sch__sr">Aucun événement.</span>
+      }
+      @for (p of row.placements; track p.item.event.id) {
+        <button
+          type="button"
+          class="ui-sch__event"
+          [class.ui-sch__event--clip-start]="p.clippedStart"
+          [class.ui-sch__event--clip-end]="p.clippedEnd"
+          [style.--_c]="color(p, row)"
+          [style.left.%]="p.left"
+          [style.width.%]="p.width"
+          [style.--_lane]="p.lane"
+          [attr.aria-label]="label(p)"
+          [title]="label(p)"
+          (click)="eventClicked(p, row)"
+        >
+          <span class="ui-sch__ev-title">{{ p.item.event.title }}</span>
+          @if (timeText(p)) {
+            <span class="ui-sch__ev-time">{{ timeText(p) }}</span>
+          }
+        </button>
+      }
+      @if (nowLeft() !== null) {
+        <span class="ui-sch__now" [style.left.%]="nowLeft()" aria-hidden="true"></span>
+      }
+    </div>
+  </div>
+</ng-template>

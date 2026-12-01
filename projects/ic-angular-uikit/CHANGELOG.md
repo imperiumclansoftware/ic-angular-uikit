@@ -3,6 +3,70 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation [SemVer](https://semver.org/lang/fr/)
 (en 0.x, une version mineure peut contenir des changements incompatibles).
 
+## [Non publié]
+
+## [0.4.0] — 2026-12-01
+
+### Ajouté
+
+- `ui-date-field` : champ date (`AAAA-MM-JJ`) ou date et heure (`type="datetime"`, `AAAA-MM-JJTHH:mm`) ; saisie
+  en français (« 24/12/2026 », « 24.12.26 14h30 ») ou calendrier (Alt + ↓) avec réglage de l'heure ; `min` / `max`
+  (ou `'today'`), `dateFilter`, `minuteStep`, numéros de semaine ; erreurs `date`, `minDate`, `maxDate` en français ;
+  compatible `formControl` / `ngModel` / `[(value)]`.
+- `ui-date-range-field` : champ de période (début et fin incluses), saisie en français ou calendrier — premier choix
+  pour le début, second pour la fin, aperçu au survol et au clavier ; raccourcis (« 7 derniers jours », « Ce mois-ci »…,
+  `presets` personnalisables, masqués hors bornes) ; durée affichée ; `min` / `max`, `maxDays`, `dateFilter` ; valeur
+  `{ start, end }` ou `null` ; erreurs `date`, `dateRangeIncomplete`, `dateRangeOrder`, `minDate`, `maxDate`,
+  `dateRangeMaxDays` en français ; `rangeSelected`.
+- `ui-date-picker` : calendrier mensuel accessible (motif ARIA « date picker », clavier complet), utilisable seul ;
+  mode période (`rangeStart` / `rangeEnd`).
+- `ui-calendar` : agenda en vues mois, semaine, jour et liste ; journées entières et événements sur plusieurs jours,
+  chevauchements côte à côte, ligne de l'heure actuelle, « + N autres », `eventClick`, `dateClick` (création),
+  `rangeChange` (chargement), template `uiCalendarEvent`.
+- `ui-scheduler` : planning de plusieurs personnes (une ligne chacune) en vues jour, semaine et mois ; événements
+  partagés (`resourceIds`), couloirs sans recouvrement, heures non travaillées grisées (`workHours`), colonne des
+  personnes fixe au défilement, `eventClick`, `slotClick`. **Groupes de personnes** (`groups`, `groupId`) : en-têtes
+  repliables (`[(collapsedGroups)]`, `expandAll()`, `collapseAll()`), événements destinés à un groupe, vue d'ensemble
+  des événements des membres quand le groupe est replié, « Sans groupe » ; `eventClick` / `slotClick` indiquent la
+  personne ou le groupe.
+- Outils de dates (`toDate`, `toIsoDate`, `parseFrenchDate`, `monthMatrix`, `isoWeek`, `uiDateFormat`…) et modèle
+  d'événement commun (`UiCalendarEvent`, `resolveEvents`, `layoutDay`, `assignLanes`, `eventLabel`).
+- Validation : option `priority` de `UiFieldValidation.attach()` (erreur affichée en premier).
+- `ui-segmented-control` + `ui-segment` : contrôle segmenté (options côte à côte dans une piste, comme un sélecteur de
+  thème) en choix unique (radios natifs, flèches) ou multiple (`multiple`, cases à cocher, valeur en tableau rangé dans
+  l'ordre des options, `maxSelected`) ; icônes seules (`iconOnly`, libellé en nom accessible et infobulle), compteurs
+  (`badge`), tailles, `fullWidth`, options désactivées ; compatible `formControl` / `ngModel` / `[(value)]` et
+  `Validators.required`.
+- `ui-stepper` + `ui-step` : assistant en étapes, en-tête numéroté (à faire, en cours, terminée, à corriger) en ligne
+  (`labelPosition` `end` / `bottom`) ou vertical ; mode `linear` avec `stepControl` (erreurs révélées et focus sur le
+  premier champ invalide), étapes `optional`, `editable`, `error`, `completed`, `icon`, contenu paresseux
+  (`ng-template uiStepContent`) ; boutons `uiStepperNext` / `uiStepperPrevious`, méthodes `next()`, `previous()`,
+  `select()`, `reset()`, sorties `selectionChange` et `completedAll` ; focus sur le titre de l'étape et progression
+  annoncée ; `headerOnly` pour un simple indicateur de progression ; pastilles seules quand la place manque.
+- `ui-pager` : pagination autonome — Première / Précédente / numéros / Suivante / Dernière, position « 21–30 sur 245 »,
+  choix du nombre par page (premier élément gardé visible), `total` ou `pageCount`, `siblings` / `boundaries`, nombre
+  de boutons constant (`pagerItems()`), modes `full` (compact automatique quand la place manque), `compact` (avec
+  saisie `jumpTo`) et `simple` ; focus conservé quand le bouton utilisé devient indisponible ; position annoncée.
+- `ui-progress` : indicateur de progression en cinq visualisations (`type`) — `bar` (rayures animées, tampon,
+  indéterminée, valeur dans la barre), `circle` (anneau, contenu projeté au centre, indéterminé), `gauge` (demi-cercle
+  avec aiguille et bornes, `role="meter"`), `segments` (blocs discrets) et `stacked` (parts avec légende, couleurs
+  `tone` ou CSS filtrées) ; `min` / `max`, `format` (`percent`, `value` + `unit`, `fraction`, fonction), `tone` ou
+  `thresholds` ; `aria-valuenow` / `valuetext`, annonces par paliers (`announceStep`), animations réduites sur demande.
+- `uiIconButton` (`button` ou `a`) : bouton icône seule avec libellé obligatoire (`label` ou `aria-label`) repris en
+  info-bulle, variantes, tailles `sm` / `md` / `lg`, formes ronde ou carrée, pastille (`badge`, « 99+ ») annoncée dans
+  le nom accessible, chargement, bouton bascule (`[(pressed)]`, `aria-pressed`, `iconPressed`).
+- `uiFab` : bouton d'action flottant, simple ou étendu (icône + libellé), repli automatique au défilement
+  (`collapseOnScroll`), positions `bottom-end`, `bottom-start`, `top-end`, `top-start`, `bottom-center` ou `static`,
+  `contained` (positionné dans un conteneur), marges de sécurité des écrans à encoche.
+- `ui-speed-dial` + `uiSpeedDialAction` : FAB ouvrant un menu d'actions (motif ARIA « menu button ») — focus sur la
+  première action, flèches, Début / Fin, Échap et retour du focus, fermeture au clic extérieur, directions
+  haut / bas / gauche / droite, `[(open)]`, `actionSelected`.
+
+### Corrigé
+
+- `ui-date-field` : le calendrier est replacé une fois son contenu affiché et reste dans la fenêtre (hauteur limitée,
+  défilement interne) au lieu de toucher le bord de l'écran sur mobile.
+
 ## [0.3.0] — 2026-11-24
 
 ### Ajouté
