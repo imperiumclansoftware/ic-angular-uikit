@@ -108,6 +108,30 @@ describe('UiMediaPicker et éditeur', () => {
     expect(await result).toBeNull();
   });
 
+  it('adresse : le clic dans le champ n’est pas annulé (focus possible), aperçu après la pause de frappe, insertion', async () => {
+    const { host, settle, pickerEl, insertButton, type } = await setup();
+    const result = host.picker().pick();
+    await settle();
+    must([...pickerEl().querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((t) => t.textContent?.includes('Adresse'))).click();
+    await settle();
+    const input = must(pickerEl().querySelector<HTMLInputElement>('input[type="url"]'));
+    // Régression : ui-dialog annulait chaque mousedown intérieur (expression d'événement valant false).
+    const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    input.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(false);
+    await type(input, 'https://exemple.fr/photo.jpg');
+    expect(pickerEl().querySelector('.ui-mp-picker__details')).toBeNull(); // pas d'aperçu pendant la frappe
+    await new Promise((r) => setTimeout(r, 650));
+    await settle();
+    expect(pickerEl().querySelector('.ui-mp-picker__details')).not.toBeNull();
+    const alt = must(pickerEl().querySelector<HTMLInputElement>('.ui-mp-picker__fields input'));
+    await type(alt, 'Photo de groupe');
+    await type(input, 'https://exemple.fr/groupe.jpg');
+    insertButton().click(); // validation immédiate : l'aperçu est rattrapé
+    await settle();
+    expect(await result).toMatchObject({ kind: 'image', src: 'https://exemple.fr/groupe.jpg', alt: 'Photo de groupe' });
+  });
+
   it('éditeur : bouton Image ou vidéo, figure insérée dans la valeur, retirée par son bouton', async () => {
     const { host, el, settle } = await setup();
     expect(el.querySelector('ui-rich-text-editor button[aria-label="Image ou vidéo"]')).not.toBeNull();

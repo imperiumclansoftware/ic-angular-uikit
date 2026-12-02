@@ -25,9 +25,18 @@
           <p class="ui-mp-picker__error" role="alert">Choisissez une image ou une vidéo.</p>
         }
       } @else if (allowUrl()) {
-        <div class="ui-mp-picker__url">
-          <ui-text-field label="Adresse de l’image ou de la vidéo" type="url" placeholder="https://… ou /medias/photo.jpg" hint="YouTube et Vimeo ne sont pas acceptés ici : seulement des fichiers." [value]="url()" [error]="urlError()" (valueChange)="url.set($event)" />
+        <div class="ui-mp-picker__url" (focusout)="flushPreview()">
+          <ui-text-field label="Adresse de l’image ou de la vidéo" type="url" placeholder="https://… ou /medias/photo.jpg" hint="YouTube et Vimeo ne sont pas acceptés ici : seulement des fichiers. Une adresse externe doit être autorisée par la politique de sécurité du site (CSP img-src / media-src)." [value]="url()" [error]="urlError()" (valueChange)="onUrlInput($event)" />
           <ui-select label="Type" [options]="kindOptions" [value]="urlKind()" (valueChange)="urlKind.set($any($event) ?? 'auto')" />
+          @if (previewProblem() === 'blocked') {
+            <ui-alert class="ui-mp-picker__url-alert" tone="warning" title="Domaine non autorisé par ce site">
+              La politique de sécurité du site (CSP) n’autorise pas les images de <strong>{{ urlHost() }}</strong> : elle ne s’affichera pas ici,
+              même en réessayant. Importez plutôt le fichier dans la bibliothèque, ou faites ajouter ce domaine à la directive
+              <code>{{ candidate()?.kind === 'video' ? 'media-src' : 'img-src' }}</code> de la CSP.
+            </ui-alert>
+          } @else if (previewProblem() === 'error') {
+            <ui-alert class="ui-mp-picker__url-alert" tone="info">Le média ne répond pas à cette adresse : vérifiez-la (fichier image ou vidéo direct, pas une page web).</ui-alert>
+          }
         </div>
       }
 
@@ -36,7 +45,16 @@
           <legend>{{ media.kind === 'image' ? 'Description de l’image' : 'Description de la vidéo' }}</legend>
           <div class="ui-mp-picker__preview" aria-hidden="true">
             @if (media.kind === 'image' || media.poster) {
-              <ui-image [src]="media.kind === 'image' ? media.src : media.poster!" alt="" ratio="4/3" fit="contain" loader="skeleton" />
+              <ui-image
+                [src]="media.kind === 'image' ? media.src : media.poster!"
+                alt=""
+                ratio="4/3"
+                fit="contain"
+                loader="skeleton"
+                errorText="Aperçu impossible : adresse injoignable ou fichier invalide."
+                blockedText="Image bloquée par la politique de sécurité du site."
+                (failed)="onPreviewFailed($event.reason)"
+              />
             } @else {
               <span class="ui-mp-picker__video">▶ Vidéo</span>
             }

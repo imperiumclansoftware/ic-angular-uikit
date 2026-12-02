@@ -29,6 +29,11 @@ export interface UiKitConfig {
   /** Liste des thèmes disponibles (pour les sélecteurs). Défaut : `['light', 'dark']`. */
   themes?: readonly string[];
   /**
+   * Thèmes appliqués quand la préférence est `system` (clair / sombre du système). Défaut :
+   * `{ light: 'light', dark: 'dark' }`. Exemple avec un thème généré : `{ light: 'france', dark: 'france-dark' }`.
+   */
+  systemThemes?: { light: string; dark: string };
+  /**
    * Clé localStorage où mémoriser la préférence (simple préférence d'affichage, jamais de donnée personnelle).
    * `null` désactive la persistance. Défaut : `ic-angular-uikit-theme`.
    */
@@ -47,6 +52,7 @@ export const UI_KIT_CONFIG = new InjectionToken<Required<UiKitConfig>>('UI_KIT_C
   factory: () => ({
     defaultTheme: 'system',
     themes: ['light', 'dark', 'season-light', 'season-dark', 'imperium-dark'],
+    systemThemes: { light: 'light', dark: 'dark' },
     storageKey: 'ic-angular-uikit-theme',
     hemisphere: 'north',
     seasonEffects: 'auto',
@@ -77,7 +83,8 @@ export class ThemeService {
   readonly theme = computed(() => {
     const preference = this.preference();
     if (preference === 'system') {
-      return this.systemDark() ? 'dark' : 'light';
+      const system = this.config.systemThemes ?? { light: 'light', dark: 'dark' };
+      return this.systemDark() ? system.dark : system.light;
     }
     return preference;
   });
@@ -131,8 +138,17 @@ export class ThemeService {
     this.writeStoredPreference(preference);
   }
 
-  /** Bascule entre clair et sombre (à partir du thème appliqué ; reste saisonnier si on l'est). */
+  /**
+   * Bascule entre clair et sombre à partir du thème appliqué : `x` ↔ `x-dark` quand les deux sont déclarés (thèmes
+   * générés : `france` ↔ `france-dark`), sinon `light` ↔ `dark` (en restant saisonnier si on l'est).
+   */
   toggle(): void {
+    const theme = this.theme();
+    const pair = theme.endsWith('-dark') ? theme.slice(0, -5) : `${theme}-dark`;
+    if (!this.isSeasonal() && !['light', 'dark'].includes(theme) && this.themes.includes(pair) && pair !== 'season') {
+      this.setTheme(pair);
+      return;
+    }
     const prefix = this.isSeasonal() ? 'season-' : '';
     this.setTheme(prefix + (this.isDark() ? 'light' : 'dark'));
   }
@@ -189,6 +205,7 @@ export function provideUiKit(config: UiKitConfig = {}): EnvironmentProviders {
       useValue: {
         defaultTheme: config.defaultTheme ?? 'system',
         themes: config.themes ?? ['light', 'dark', 'season-light', 'season-dark', 'imperium-dark'],
+        systemThemes: config.systemThemes ?? { light: 'light', dark: 'dark' },
         storageKey: config.storageKey === undefined ? 'ic-angular-uikit-theme' : config.storageKey,
         hemisphere: config.hemisphere ?? 'north',
         seasonEffects: config.seasonEffects ?? 'auto',

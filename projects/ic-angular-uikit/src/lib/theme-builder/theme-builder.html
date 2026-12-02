@@ -1,0 +1,170 @@
+<div class="ui-tb__layout">
+  <section class="ui-tb__panel" aria-labelledby="ui-tb-settings">
+    <h3 class="ui-tb__heading" id="ui-tb-settings">Couleurs</h3>
+
+    <ui-segmented-control label="Source des couleurs" [(value)]="source" fullWidth size="sm">
+      <ui-segment value="flag">Drapeau d'un pays</ui-segment>
+      <ui-segment value="custom">Mes couleurs</ui-segment>
+    </ui-segmented-control>
+
+    @if (source() === 'flag') {
+      <ui-country-select label="Pays" [value]="country()" (valueChange)="selectCountry($event)" [preferred]="preferredCountries()" [clearable]="false" />
+      @if (flag(); as f) {
+        <div class="ui-tb__flag">
+          <ui-flag [code]="countryCode()" size="3rem" />
+          <ul class="ui-tb__flag-colors" aria-label="Couleurs du drapeau">
+            @for (c of f.colors; track c.hex) {
+              <li><span class="ui-tb__swatch" [style.background]="c.hex"></span><code>{{ c.hex }}</code> <span class="ui-tb__muted">{{ c.share }} %</span></li>
+            }
+          </ul>
+        </div>
+        <ui-segmented-control label="Couleur principale" [(value)]="flagPrimary" size="sm">
+          @for (c of f.colors; track c.hex) {
+            <ui-segment [value]="c.hex" [label]="c.hex"><span class="ui-tb__swatch" [style.background]="c.hex"></span>{{ c.hex }}</ui-segment>
+          }
+        </ui-segmented-control>
+        <ui-segmented-control label="Couleur secondaire" [(value)]="flagSecondary" size="sm">
+          <ui-segment value="none">Aucune</ui-segment>
+          @for (c of f.colors; track c.hex) {
+            <ui-segment [value]="c.hex" [disabled]="c.hex === flagPrimary()"><span class="ui-tb__swatch" [style.background]="c.hex"></span>{{ c.hex }}</ui-segment>
+          }
+        </ui-segmented-control>
+      }
+    } @else {
+      <div class="ui-tb__color">
+        <label class="ui-tb__color-label" for="ui-tb-primary">Couleur principale</label>
+        <div class="ui-tb__color-row">
+          <input id="ui-tb-primary" class="ui-tb__picker" type="color" [value]="customPrimary()" (input)="onColorInput('primary', $any($event.target).value)" />
+          <ui-text-field ariaLabel="Couleur principale (hexadécimal)" size="sm" [value]="customPrimary()" (valueChange)="onColorInput('primary', $event)" />
+        </div>
+      </div>
+      <ui-switch [checked]="useSecondary()" (checkedChange)="useSecondary.set($event)">Couleur secondaire</ui-switch>
+      @if (useSecondary()) {
+        <div class="ui-tb__color">
+          <label class="ui-tb__color-label" for="ui-tb-secondary">Couleur secondaire</label>
+          <div class="ui-tb__color-row">
+            <input id="ui-tb-secondary" class="ui-tb__picker" type="color" [value]="customSecondary()" (input)="onColorInput('secondary', $any($event.target).value)" />
+            <ui-text-field ariaLabel="Couleur secondaire (hexadécimal)" size="sm" [value]="customSecondary()" (valueChange)="onColorInput('secondary', $event)" />
+          </div>
+        </div>
+      }
+    }
+
+    <button uiButton variant="outline" size="sm" [disabled]="!secondary()" (click)="swap()">Échanger principale et secondaire</button>
+
+    <div class="ui-tb__range">
+      <label for="ui-tb-tint">Teinte des gris</label>
+      <input id="ui-tb-tint" type="range" min="0" max="100" step="5" [value]="tint()" (input)="onTint($event)" [attr.aria-valuetext]="tint() + ' %'" />
+      <output for="ui-tb-tint">{{ tint() }}&#8239;%</output>
+    </div>
+
+    <ui-segmented-control label="Variantes" [(value)]="modes" size="sm">
+      <ui-segment value="both">Clair et sombre</ui-segment>
+      <ui-segment value="light">Clair</ui-segment>
+      <ui-segment value="dark">Sombre</ui-segment>
+    </ui-segmented-control>
+
+    <ui-text-field label="Nom du thème" [value]="name()" (valueChange)="onName($event)" [error]="nameError()" [hint]="'data-ui-theme=&quot;' + theme().name + '&quot;' + (theme().dark && theme().light ? ' et « ' + theme().name + '-dark »' : '')" />
+
+    <div class="ui-tb__actions">
+      <button uiButton icon="lucide:download" [disabled]="!!nameError()" (click)="download('css')">Télécharger le thème (.css)</button>
+      <button uiButton variant="secondary" [disabled]="!!nameError()" (click)="download('json')">Jetons (.json)</button>
+      <button uiButton variant="ghost" (click)="copy()">{{ copied() ? 'CSS copié' : 'Copier le CSS' }}</button>
+    </div>
+    @if (allowTryOnPage()) {
+      <ui-switch [checked]="tryOnPage()" (checkedChange)="tryOnPage.set($event)">Essayer sur toute la page</ui-switch>
+    }
+  </section>
+
+  <section class="ui-tb__panel" aria-labelledby="ui-tb-preview">
+    <h3 class="ui-tb__heading" id="ui-tb-preview">Aperçu</h3>
+    <div class="ui-tb__previews">
+      @for (mode of ['light', 'dark']; track mode) {
+        @if (mode === 'light' ? theme().light : theme().dark) {
+          <div
+            #preview
+            class="ui-tb__preview"
+            [attr.data-mode]="mode"
+            role="group"
+            [attr.aria-label]="mode === 'light' ? 'Aperçu clair' : 'Aperçu sombre'"
+          >
+            <ng-container *ngTemplateOutlet="sample; context: { $implicit: mode }" />
+          </div>
+        }
+      }
+    </div>
+  </section>
+</div>
+
+<section class="ui-tb__panel" aria-labelledby="ui-tb-checks">
+  <h3 class="ui-tb__heading" id="ui-tb-checks">Contrastes</h3>
+  @if (failures()) {
+    <ui-alert tone="danger">{{ failures() }} contraste(s) insuffisant(s).</ui-alert>
+  } @else {
+    <ui-alert tone="success">Tous les contrastes respectent le niveau WCAG AA.</ui-alert>
+  }
+  @if (theme().notes.length) {
+    <ui-alert tone="info" title="Couleurs ajustées pour l'accessibilité">
+      <ul class="ui-tb__notes">
+        @for (n of theme().notes; track n) {
+          <li>{{ n }}</li>
+        }
+      </ul>
+    </ui-alert>
+  }
+  <div class="ui-tb__checks">
+    @for (group of checksByMode(); track group.mode) {
+      <table class="ui-tb__table">
+        <caption>{{ group.mode === 'light' ? 'Variante claire' : 'Variante sombre' }}</caption>
+        <thead>
+          <tr><th scope="col">Élément</th><th scope="col">Couleurs</th><th scope="col" class="ui-tb__num">Contraste</th><th scope="col">Résultat</th></tr>
+        </thead>
+        <tbody>
+          @for (c of group.checks; track c.label) {
+            <tr>
+              <th scope="row">{{ c.label }}</th>
+              <td>
+                @if (c.min < 4.5) {
+                  <!-- Paire graphique (contour, couleur pleine) : échantillon sans texte. -->
+                  <span class="ui-tb__pair ui-tb__pair--graphic" [style.background]="c.background" [style.border-color]="c.foreground" aria-hidden="true"></span>
+                } @else {
+                  <span class="ui-tb__pair" [style.background]="c.background" [style.color]="c.foreground" aria-hidden="true">Aa</span>
+                }
+                <code>{{ c.foreground }}</code> / <code>{{ c.background }}</code>
+              </td>
+              <td class="ui-tb__num">{{ ratio(c.ratio) }}</td>
+              <td>
+                <ui-badge [tone]="c.pass ? 'success' : 'danger'">{{ c.pass ? 'AA (≥ ' + c.min + ':1)' : 'Échec (< ' + c.min + ':1)' }}</ui-badge>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+  <details class="ui-tb__code">
+    <summary>Voir le CSS du thème</summary>
+    <pre><code>{{ css() }}</code></pre>
+  </details>
+</section>
+<span class="ui-tb__sr" aria-live="polite">{{ announcement() }}</span>
+
+<ng-template #sample let-mode>
+  <div class="ui-tb__sample">
+    <div class="ui-tb__sample-head">
+      <ui-avatar [name]="theme().name" size="sm" decorative />
+      <strong>{{ mode === 'light' ? 'Clair' : 'Sombre' }}</strong>
+      <ui-badge>Nouveau</ui-badge>
+    </div>
+    <div class="ui-tb__row">
+      <button uiButton size="sm">Principal</button>
+      <button uiButton size="sm" variant="secondary">Secondaire</button>
+      <button uiButton size="sm" variant="outline">Contour</button>
+      <button uiButton size="sm" variant="ghost">Lien</button>
+    </div>
+    <ui-text-field [label]="'Pseudo (' + (mode === 'light' ? 'clair' : 'sombre') + ')'" size="sm" [value]="'Valkyrie'" />
+    <ui-switch [checked]="true">Notifications</ui-switch>
+    <ui-progress [label]="'Progression (' + (mode === 'light' ? 'clair' : 'sombre') + ')'" [value]="64" size="sm" />
+    <p class="ui-tb__text">Texte courant, <a href="#" class="ui-tb__link" (click)="$event.preventDefault()">un lien</a> et <span class="ui-tb__muted">un texte atténué</span>.</p>
+  </div>
+</ng-template>

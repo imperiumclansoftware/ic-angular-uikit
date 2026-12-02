@@ -13,7 +13,7 @@ import { UiImagePreloader } from './image-preloader';
       [fallbackSrc]="fallback()"
       [loader]="loader()"
       (loaded)="loaded.push($event.src)"
-      (failed)="failed.push($event.src)"
+      (failed)="failed.push($event.src); reasons.push($event.reason)"
     >
       <span uiImageOverlay class="badge">Nouveau</span>
     </ui-image>
@@ -25,6 +25,7 @@ class Host {
   loader = signal<string | undefined>('dots');
   loaded: string[] = [];
   failed: string[] = [];
+  reasons: string[] = [];
 }
 
 describe('UiImage', () => {
@@ -84,6 +85,25 @@ describe('UiImage', () => {
     expect(host().querySelector('ui-loader')).not.toBeNull();
     await fire('load');
     expect(host().classList).toContain('ui-image--loaded');
+  });
+
+  it('image refusée par la CSP : message dédié, pas de Réessayer, raison « blocked »', async () => {
+    const { host, fire, component, render } = await setup();
+    component.src.set('https://cdn.exemple.fr/photo.jpg');
+    await render();
+    const violation = new Event('securitypolicyviolation');
+    Object.assign(violation, { blockedURI: 'https://cdn.exemple.fr/photo.jpg', effectiveDirective: 'img-src', violatedDirective: 'img-src' });
+    document.dispatchEvent(violation);
+    await fire('error');
+    expect(host().querySelector('.ui-image__error')?.textContent).toContain('Image bloquée par la politique de sécurité du site');
+    expect(host().querySelector('.ui-image__retry')).toBeNull();
+    expect(component.reasons).toEqual(['blocked']);
+    // Autre adresse : l'état « bloqué » est oublié.
+    component.src.set('/b.jpg');
+    await render();
+    await fire('error');
+    expect(host().querySelector('.ui-image__retry')).not.toBeNull();
+    expect(component.reasons).toEqual(['blocked', 'error']);
   });
 
   it('src null : loader en attente ; changement de source : nouveau chargement', async () => {

@@ -36,7 +36,7 @@
 :host ::ng-deep svg { width: 1em; height: 1em; }
 
 :host(.ui-icon-button--primary) { --_bg: var(--ui-color-primary); --_bg-hover: var(--ui-color-primary-hover); --_fg: var(--ui-color-on-primary); }
-:host(.ui-icon-button--secondary) { --_bg: var(--ui-color-neutral-subtle); --_bg-hover: var(--ui-color-active); --_fg: var(--ui-color-neutral-text); }
+:host(.ui-icon-button--secondary) { --_bg: var(--ui-color-secondary-subtle); --_bg-hover: var(--ui-color-secondary-subtle-hover); --_fg: var(--ui-color-secondary-text); }
 :host(.ui-icon-button--outline) { --_border: var(--ui-color-border-control); --_fg: var(--ui-color-text); }
 :host(.ui-icon-button--success) { --_bg: var(--ui-color-success); --_bg-hover: var(--ui-color-success-hover); --_fg: var(--ui-color-on-success); }
 :host(.ui-icon-button--warning) { --_bg: var(--ui-color-warning); --_bg-hover: var(--ui-color-warning-hover); --_fg: var(--ui-color-on-warning); }

@@ -1,0 +1,30 @@
+:host {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 1.3333em;
+  height: 1em;
+  overflow: hidden;
+  border-radius: var(--ui-flag-radius, 2px);
+  line-height: 1;
+  vertical-align: -0.125em;
+}
+:host(.ui-flag--square) { width: 1em; }
+:host(.ui-flag--round) { width: 1em; border-radius: 50%; }
+:host(.ui-flag--bordered)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+  pointer-events: none;
+}
+
+.ui-flag__img { display: block; width: 100%; height: 100%; line-height: 1; object-fit: cover; background-size: cover; }
+.ui-flag__img::before { content: none; }
+
+/* Emoji : centré, légèrement agrandi pour remplir le cadre. */
+:host(.ui-flag--emoji) { overflow: visible; border-radius: 0; }
+:host(.ui-flag--emoji)::after { display: none; }
+.ui-flag__emoji { display: grid; place-items: center; width: 100%; height: 100%; font-size: 1.15em; font-family: 'Twemoji Mozilla', 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+.ui-flag__unknown { display: grid; place-items: center; width: 100%; height: 100%; background: var(--ui-color-neutral-subtle); color: var(--ui-color-text-muted); font-size: 0.7em; }

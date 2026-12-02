@@ -85,9 +85,9 @@ export class Newsletter {
 | --- | --- |
 | Mise en page | `ui-layout` + `ui-sidebar` (colonnes, rail, tiroir mobile), `ui-app-bar`, `ui-jumbotron` |
 | Actions | `uiButton` (7 variantes, icônes, chargement), `uiIconButton` (icône seule, bascule, pastille), `uiFab` (bouton flottant, étendu) + `ui-speed-dial`, `ui-toolbar`, `ui-context-menu` (clic droit, appui long, clavier) |
-| Formulaires | `ui-text-field`, `ui-textarea`, `ui-select`, `ui-checkbox`, `ui-radio-group`, `ui-segmented-control` (choix unique ou multiple), `ui-switch`, `ui-date-field` (date, date et heure), `ui-date-range-field` (période), `ui-date-picker`, `ui-file-upload`, `ui-file-picker` (choix dans une bibliothèque), `ui-media-picker`, `ui-rich-text-editor` (WYSIWYG, médias) |
+| Formulaires | `ui-text-field`, `ui-textarea`, `ui-select`, `ui-checkbox`, `ui-radio-group`, `ui-segmented-control` (choix unique ou multiple), `ui-switch`, `ui-date-field` (date, date et heure), `ui-date-range-field` (période), `ui-country-select` (pays, drapeaux), `ui-date-picker`, `ui-file-upload`, `ui-file-picker` (choix dans une bibliothèque), `ui-media-picker`, `ui-rich-text-editor` (WYSIWYG, médias) |
 | Navigation | `ui-menu` + `ui-submenu` (vertical / horizontal, multi-niveaux), `ui-tabs` (horizontaux / verticaux), `ui-stepper` (assistant en étapes), `ui-pager` (pagination) |
-| Affichage | `ui-calendar` (agenda), `ui-scheduler` (planning d'équipe), `ui-file-manager` (gestionnaire de fichiers), `ui-media-gallery` (galerie et visionneuse), `ui-chat` (conversation avec une IA), `ui-image` (préchargement et loader), `ui-media-player` (musique, vidéos, YouTube / Vimeo) + `ui-mini-player`, `ui-rich-text` (HTML riche nettoyé), `ui-badge`, `ui-card`, `ui-carousel`, `ui-dashboard`, `ui-icon`, `ui-org-chart`, `ui-ribbon`, `ui-table` (recherche, filtres, pagination, export CSV / Excel / JSON), `ui-season-effects` |
+| Affichage | `ui-avatar` + `ui-avatar-group` (photo, initiales, statut), `ui-list` (listview : affichage, actions, sélection), `ui-chart` + `ui-chart-card` (barres, histogramme, courbes, aires, secteurs, anneau ; verso en tableau, export PNG / JPEG / Excel / XML / JSON), `ui-calendar` (agenda), `ui-scheduler` (planning d'équipe), `ui-file-manager` (gestionnaire de fichiers), `ui-media-gallery` (galerie et visionneuse), `ui-chat` (conversation avec une IA), `ui-image` (préchargement et loader), `ui-media-player` (musique, vidéos, YouTube / Vimeo) + `ui-mini-player`, `ui-rich-text` (HTML riche nettoyé), `ui-badge`, `ui-card`, `ui-flip-card` (carte à deux faces), `ui-carousel`, `ui-dashboard`, `ui-flag` (drapeaux), `ui-icon`, `ui-org-chart`, `ui-ribbon`, `ui-table` (recherche, filtres, pagination, export CSV / Excel / JSON), `ui-season-effects` |
 | Retours & superpositions | `ui-alert`, `ui-dialog`, `ui-loader` (loaders choisis globalement ou localement), `ui-progress` (barre, cercle, jauge, segments, empilée) |
 | Imperium | `ui-arabesque-frame`, `ui-banner-header`, `ui-section-divider`, `ui-branch-badge`, `ui-member-card`, `ui-event-card`, `ui-feed-post`, `ui-stat-block`, `ui-ornament`, `ui-framed-avatar` |
 
@@ -105,6 +105,11 @@ import { ThemeService } from 'ic-angular-uikit';
 
 inject(ThemeService).setTheme('dark'); // préférence mémorisée (désactivable : provideUiKit({ storageKey: null }))
 ```
+
+Créez un thème complet (clair et sombre, contrastes WCAG AA vérifiés) aux couleurs d'un drapeau ou aux vôtres avec
+le **générateur de thème** de la documentation (`ui-theme-builder`, ou `generateUiTheme()` par programme), puis ajoutez
+le fichier `ui-theme-<nom>.css` téléchargé aux `styles` et déclarez-le :
+`provideUiKit({ themes: ['france', 'france-dark'], systemThemes: { light: 'france', dark: 'france-dark' } })`.
 
 Personnalisez les jetons (`--ui-color-primary`, `--ui-radius-md`…) dans vos styles, ou créez un thème en copiant
 `styles/themes/dark.css` puis en le déclarant : `provideUiKit({ themes: ['light', 'dark', 'mon-theme'] })`.
@@ -128,6 +133,34 @@ provideUiIcons([fontAwesomeFont(), lucideIcons({ Mail, Search })], { defaultSet:
 
 Adaptateurs : `fontAwesomeFont`, `fontAwesomeSvg`, `materialSymbols`, `materialIcons`, `bootstrapIcons`, `lucideIcons`,
 `svgIcons`, `fontIcons`. Installez les polices depuis npm plutôt qu'un CDN (compatible CSP `font-src 'self'`).
+
+## Drapeaux
+
+`ui-flag` et `ui-country-select` affichent des drapeaux emoji par défaut (aucune dépendance, mais Windows montre les
+lettres du code). Pour des drapeaux SVG identiques partout, installez [flag-icons](https://github.com/lipis/flag-icons)
+(MIT) :
+
+```bash
+npm install flag-icons
+```
+
+```json
+"styles": ["node_modules/flag-icons/css/flag-icons.min.css", "src/styles.css"]
+```
+
+```ts
+import { provideUiFlags, flagIconsCss } from 'ic-angular-uikit';
+
+provideUiFlags(flagIconsCss()); // ou flagImages((code) => `/assets/flags/${code}.svg`)
+```
+
+```html
+<ui-flag code="FR" />
+<ui-country-select label="Pays" [formControl]="country" [preferred]="['FR', 'BE', 'CH', 'CA']" />
+```
+
+Les SVG sont servis par votre application (CSP `img-src 'self'`). Avec l'option `outputHashing` désactivée,
+le builder signale des fichiers homonymes (`un.svg`, `xk.svg`) : gardez `"outputHashing": "media"` au minimum.
 
 ## Formulaires et validation
 

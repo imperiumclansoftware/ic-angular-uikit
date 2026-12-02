@@ -1,0 +1,94 @@
+<div
+  class="ui-chart__plot"
+  tabindex="0"
+  role="group"
+  aria-roledescription="graphique"
+  [attr.aria-label]="summary()"
+  [style.height.px]="plotHeight()"
+  (keydown)="onKeydown($event)"
+  (blur)="setActive(null)"
+>
+  <svg class="ui-chart__svg" [attr.width]="width()" [attr.height]="plotHeight()" [attr.viewBox]="'0 0 ' + width() + ' ' + plotHeight()" aria-hidden="true" focusable="false">
+    @for (shape of scene().shapes; track $index) {
+      @switch (shape.kind) {
+        @case ('path') {
+          <path
+            [attr.d]="shape.d"
+            [style.fill]="shape.fill ?? 'none'"
+            [style.stroke]="shape.stroke ?? 'none'"
+            [style.stroke-width]="shape.strokeWidth ?? null"
+            [style.stroke-linecap]="shape.cap ?? null"
+            [style.opacity]="shape.opacity ?? null"
+            stroke-linejoin="round"
+            fill-rule="evenodd"
+          />
+        }
+        @case ('line') {
+          <line [attr.x1]="shape.x1" [attr.y1]="shape.y1" [attr.x2]="shape.x2" [attr.y2]="shape.y2" [style.stroke]="shape.stroke" [style.stroke-width]="shape.strokeWidth" shape-rendering="crispEdges" />
+        }
+        @case ('circle') {
+          <circle [attr.cx]="shape.cx" [attr.cy]="shape.cy" [attr.r]="shape.r" [style.fill]="shape.fill" [style.stroke]="shape.stroke ?? 'none'" [style.stroke-width]="shape.strokeWidth ?? null" />
+        }
+        @case ('text') {
+          <text
+            [attr.x]="shape.x"
+            [attr.y]="shape.y"
+            [attr.text-anchor]="shape.anchor"
+            [attr.dominant-baseline]="shape.middle ? 'central' : null"
+            [style.fill]="shape.fill"
+            [style.font-size.px]="shape.size"
+            [style.font-weight]="shape.weight ?? null"
+          >{{ shape.text }}</text>
+        }
+      }
+    }
+    <!-- Zones de survol (plus grandes que les formes). -->
+    <g class="ui-chart__hits" (pointerleave)="setActive(null)">
+      @for (hit of scene().hits; track hit.index) {
+        @if (hit.rect; as r) {
+          <rect [attr.x]="r.x" [attr.y]="r.y" [attr.width]="r.w" [attr.height]="r.h" (pointerenter)="setActive(hit.index)" (pointerdown)="setActive(hit.index)" />
+        } @else {
+          <path [attr.d]="hit.d" (pointerenter)="setActive(hit.index)" (pointerdown)="setActive(hit.index)" />
+        }
+      }
+    </g>
+  </svg>
+  @if (tooltip(); as tip) {
+    <div class="ui-chart__tooltip" [class.ui-chart__tooltip--below]="tip.below" [style.left.px]="tip.x" [style.top.px]="tip.y" aria-hidden="true">
+      @if (tip.title) {
+        <div class="ui-chart__tooltip-title">{{ tip.title }}</div>
+      }
+      @for (row of tip.rows; track $index) {
+        <div class="ui-chart__tooltip-row">
+          <span class="ui-chart__swatch" [style.background]="row.color"></span>
+          <span class="ui-chart__tooltip-name">{{ row.name }}</span>
+          <span class="ui-chart__tooltip-value">{{ row.value }}</span>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (showLegend() && legendItems().length) {
+  <ul class="ui-chart__legend" [attr.aria-label]="multi() ? 'Séries (cliquer pour masquer ou afficher)' : 'Légende'">
+    @for (item of legendItems(); track item.index) {
+      <li>
+        @if (multi()) {
+          <button type="button" class="ui-chart__legend-item" [attr.aria-pressed]="!item.hidden" (click)="toggleSeries(item.index)">
+            <span class="ui-chart__swatch" [style.background]="item.color"></span>
+            {{ item.name }}
+          </button>
+        } @else {
+          <span class="ui-chart__legend-item ui-chart__legend-item--static">
+            <span class="ui-chart__swatch" [style.background]="item.color"></span>
+            {{ item.name }}
+            @if (item.share !== null) {
+              <span class="ui-chart__legend-value">{{ percent(item.share) }}</span>
+            }
+          </span>
+        }
+      </li>
+    }
+  </ul>
+}
+<span class="ui-chart__sr" aria-live="polite">{{ announcement() }}</span>

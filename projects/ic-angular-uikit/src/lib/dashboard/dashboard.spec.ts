@@ -85,12 +85,12 @@ describe('UiDashboard', () => {
     const { widget, render } = await setup();
     const flip = widget('c1').querySelector<HTMLButtonElement>('[aria-pressed]') as HTMLButtonElement;
     expect(flip.getAttribute('aria-label')).toBe('Afficher le verso de Visites');
-    expect(widget('c1').querySelector('.ui-widget__face--back')?.hasAttribute('inert')).toBe(true);
+    expect(widget('c1').querySelector('.ui-flip-card__face--back')?.hasAttribute('inert')).toBe(true);
     flip.click();
     await render();
     expect(flip.getAttribute('aria-pressed')).toBe('true');
-    expect(widget('c1').querySelector('.ui-widget__face--front')?.hasAttribute('inert')).toBe(true);
-    expect(widget('c1').querySelector('.ui-widget__face--back')?.hasAttribute('inert')).toBe(false);
+    expect(widget('c1').querySelector('.ui-flip-card__face--front')?.hasAttribute('inert')).toBe(true);
+    expect(widget('c1').querySelector('.ui-flip-card__face--back')?.hasAttribute('inert')).toBe(false);
     expect(widget('p1').querySelector('[aria-pressed]')).toBeNull();
   });
 

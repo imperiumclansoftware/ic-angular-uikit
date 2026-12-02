@@ -10,6 +10,25 @@
 
   --ui-color-bg: #f8fafc;
   --ui-color-surface: #ffffff;
+
+  /* Graphiques : palette catégorielle (ordre fixe, validé daltonisme ; voir ui-chart). */
+  --ui-chart-1: #257de0;
+  --ui-chart-2: #f47230;
+  --ui-chart-3: #00b894;
+  --ui-chart-4: #f2a600;
+  --ui-chart-5: #ee7fac;
+  --ui-chart-6: #008a17;
+  --ui-chart-7: #6a4ce2;
+  --ui-chart-8: #ec4647;
+  /* Texte posé sur une couleur de série. */
+  --ui-chart-on-1: #ffffff;
+  --ui-chart-on-2: #ffffff;
+  --ui-chart-on-3: #ffffff;
+  --ui-chart-on-4: #0b0b0b;
+  --ui-chart-on-5: #ffffff;
+  --ui-chart-on-6: #ffffff;
+  --ui-chart-on-7: #ffffff;
+  --ui-chart-on-8: #ffffff;
   --ui-color-surface-raised: #ffffff;
   --ui-color-surface-sunken: #f1f5f9;
   --ui-color-overlay: rgb(15 23 42 / 0.5);
@@ -36,6 +55,15 @@
   --ui-color-neutral-subtle: #e2e8f0;
   --ui-color-neutral-text: #1e293b;
   --ui-color-on-neutral: #ffffff;
+
+  /* Couleur secondaire (variantes « secondary » des boutons, FAB…) : la teinte neutre par défaut ; les thèmes
+     générés y mettent leur seconde couleur. */
+  --ui-color-secondary: var(--ui-color-neutral);
+  --ui-color-secondary-hover: var(--ui-color-neutral-hover);
+  --ui-color-secondary-subtle: var(--ui-color-neutral-subtle);
+  --ui-color-secondary-subtle-hover: var(--ui-color-active);
+  --ui-color-secondary-text: var(--ui-color-neutral-text);
+  --ui-color-on-secondary: var(--ui-color-on-neutral);
 
   --ui-color-success: #15803d;
   --ui-color-success-hover: #166534;

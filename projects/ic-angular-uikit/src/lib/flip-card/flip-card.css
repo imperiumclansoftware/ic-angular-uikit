@@ -1,0 +1,49 @@
+:host {
+  --_radius: var(--ui-flip-card-radius, var(--ui-radius-lg));
+  --_pad: var(--ui-flip-card-padding, var(--ui-space-4));
+  --_duration: var(--ui-flip-card-duration, 0.5s);
+  position: relative;
+  display: grid;
+  min-width: 0;
+  perspective: 1400px;
+  color: var(--ui-color-text);
+}
+:host(.ui-flip-card--plain) { --_pad: var(--ui-flip-card-padding, 0); }
+
+.ui-flip-card__face {
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--_pad);
+  border-radius: var(--_radius);
+  background: var(--ui-flip-card-bg, var(--ui-color-surface));
+  backface-visibility: hidden;
+  transition: transform var(--_duration) var(--ui-easing);
+}
+.ui-flip-card__face--back { background: var(--ui-flip-card-back-bg, var(--ui-flip-card-bg, var(--ui-color-surface))); transform: rotateY(-180deg); }
+:host(.ui-flip-card--vertical) .ui-flip-card__face--back { transform: rotateX(180deg); }
+:host(.ui-flip-card--flipped) .ui-flip-card__face--front { transform: rotateY(180deg); }
+:host(.ui-flip-card--flipped.ui-flip-card--vertical) .ui-flip-card__face--front { transform: rotateX(-180deg); }
+:host(.ui-flip-card--flipped) .ui-flip-card__face--back { transform: none; }
+
+/* Taille du recto : le verso s'y superpose et défile. */
+:host(.ui-flip-card--size-front) .ui-flip-card__face--back { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; }
+/* Taille du conteneur : les deux faces le remplissent et défilent (cadre de widget…). */
+:host(.ui-flip-card--size-fill) { flex: 1; height: 100%; min-height: 0; }
+:host(.ui-flip-card--size-fill) .ui-flip-card__face { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; }
+/* Taille de la plus grande face : faces empilées dans la même cellule. */
+:host(.ui-flip-card--size-max) .ui-flip-card__face { grid-area: 1 / 1; }
+
+:host(.ui-flip-card--outlined) .ui-flip-card__face { border: 1px solid var(--ui-color-border); }
+:host(.ui-flip-card--elevated) .ui-flip-card__face { box-shadow: var(--ui-shadow-md, var(--ui-shadow-sm)); }
+
+.ui-flip-card__face:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
+.ui-flip-card__face:focus:not(:focus-visible) { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Pas de rotation : la face change instantanément. */
+  .ui-flip-card__face { transition: none; }
+}
+@media (forced-colors: active) {
+  .ui-flip-card__face { border: 1px solid CanvasText; }
+}
+.ui-flip-card__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

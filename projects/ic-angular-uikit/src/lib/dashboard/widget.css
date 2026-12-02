@@ -10,7 +10,6 @@
   border-radius: var(--ui-radius-lg);
   background: var(--ui-widget-bg, var(--ui-color-surface));
   box-shadow: var(--ui-shadow-sm);
-  perspective: 1200px;
 }
 .ui-widget--selected { border-color: var(--ui-color-primary); box-shadow: 0 0 0 1px var(--ui-color-primary), var(--ui-shadow-sm); }
 .ui-widget--dragging { z-index: 2; box-shadow: 0 0 0 2px var(--ui-color-primary), var(--ui-shadow-lg); }
@@ -77,27 +76,12 @@
 .ui-widget__resize:dir(rtl) { cursor: nesw-resize; }
 .ui-widget__resize:dir(rtl) svg { transform: scaleX(-1); }
 
-/* ---------- Faces (carte qui se retourne) ---------- */
+/* ---------- Faces : ui-flip-card en mode « fill » (chaque face remplit le cadre et défile) ---------- */
 .ui-widget__flipper {
-  position: relative;
+  --ui-flip-card-bg: var(--ui-widget-bg, var(--ui-color-surface));
+  --ui-flip-card-back-bg: var(--ui-widget-back-bg, var(--ui-color-surface-sunken));
+  --ui-flip-card-padding: var(--ui-space-4);
+  --ui-flip-card-radius: 0 0 var(--ui-radius-lg) var(--ui-radius-lg);
   flex: 1;
   min-height: 0;
-  transform-style: preserve-3d;
-  transition: transform 0.5s var(--ui-easing);
-}
-.ui-widget--flipped .ui-widget__flipper { transform: rotateY(180deg); }
-.ui-widget__face {
-  position: absolute;
-  inset: 0;
-  box-sizing: border-box;
-  overflow: auto;
-  padding: var(--ui-space-4);
-  border-radius: 0 0 var(--ui-radius-lg) var(--ui-radius-lg);
-  background: var(--ui-widget-bg, var(--ui-color-surface));
-  backface-visibility: hidden;
-}
-.ui-widget__face--back { transform: rotateY(180deg); background: var(--ui-widget-back-bg, var(--ui-color-surface-sunken)); }
-
-@media (prefers-reduced-motion: reduce) {
-  .ui-widget__flipper { transition: none; }
 }

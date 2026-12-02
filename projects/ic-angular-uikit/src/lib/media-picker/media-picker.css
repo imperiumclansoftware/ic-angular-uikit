@@ -2,6 +2,7 @@
 .ui-mp-picker { display: flex; flex-direction: column; gap: var(--ui-space-4); }
 .ui-mp-picker__library { --ui-file-manager-height: 17rem; }
 .ui-mp-picker__url { display: grid; grid-template-columns: minmax(0, 1fr) 12rem; gap: var(--ui-space-3); align-items: start; }
+.ui-mp-picker__url-alert { grid-column: 1 / -1; }
 .ui-mp-picker__details { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--ui-space-4); margin: 0; padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4); border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius-md); }
 .ui-mp-picker__details legend { padding: 0 var(--ui-space-1); font-weight: var(--ui-font-weight-bold); }
 .ui-mp-picker__preview { align-self: start; border-radius: var(--ui-radius-sm); overflow: hidden; background: var(--ui-color-surface-sunken); }

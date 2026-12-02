@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, Injector, afterNextRender, booleanAttribute, computed, inject, input, model, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, Injector, afterNextRender, booleanAttribute, computed, inject, input, model, output, signal, viewChild } from '@angular/core';
+import { UiAlert } from '../alert/alert';
 import { UiButton } from '../button/button';
 import { UiCheckbox } from '../checkbox/checkbox';
 import { UiDialog } from '../dialog/dialog';
@@ -31,7 +32,7 @@ export interface UiPickedMedia extends UiRichTextMedia {
  */
 @Component({
   selector: 'ui-media-picker',
-  imports: [UiDialog, UiTabs, UiTab, UiFileManager, UiTextField, UiCheckbox, UiButton, UiImage, UiSelect],
+  imports: [UiAlert, UiDialog, UiTabs, UiTab, UiFileManager, UiTextField, UiCheckbox, UiButton, UiImage, UiSelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'ui-media-picker' },
   templateUrl: './media-picker.html',
@@ -61,6 +62,19 @@ export class UiMediaPicker {
   protected readonly tab = signal(0);
   protected readonly selection = signal<readonly UiFileEntry[]>([]);
   protected readonly url = signal('');
+  /** Adresse prévisualisée : mise à jour après une pause de frappe (pas de requête à chaque caractère). */
+  protected readonly previewUrl = signal('');
+  /** Résultat de l'aperçu de l'adresse : refusée par la CSP du site, ou injoignable. */
+  protected readonly previewProblem = signal<'blocked' | 'error' | null>(null);
+  /** Domaine de l'adresse (pour le message de CSP). */
+  protected readonly urlHost = computed(() => {
+    try {
+      return new URL(this.previewUrl().trim(), this.doc.baseURI).host;
+    } catch {
+      return '';
+    }
+  });
+  private previewTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly urlKind = signal<'auto' | 'image' | 'video'>('auto');
   protected readonly alt = signal('');
   protected readonly decorative = signal(false);
@@ -68,6 +82,7 @@ export class UiMediaPicker {
   protected readonly submitted = signal(false);
   private resolver: ((media: UiPickedMedia | null) => void) | null = null;
   private readonly injector = inject(Injector);
+  private readonly doc = inject(DOCUMENT);
   private readonly altField = viewChild<UiTextField>('altField');
   private done = false;
 
@@ -88,7 +103,7 @@ export class UiMediaPicker {
       if (family !== 'image' && family !== 'video') return null;
       return { kind: family, src: entry.url, entry, width: entry.width, height: entry.height, poster: family === 'video' ? entry.thumbnailUrl : undefined };
     }
-    const src = this.url().trim();
+    const src = this.previewUrl().trim();
     // Adresse refusée : aucun aperçu (jamais de chargement d'une adresse `javascript:` ou `data:`).
     if (!src || !safeRichTextMediaUrl(src, this.urlPolicy())) return null;
     const choice = this.urlKind();
@@ -119,6 +134,9 @@ export class UiMediaPicker {
     this.tab.set(0);
     this.selection.set([]);
     this.url.set('');
+    this.previewUrl.set('');
+    this.previewProblem.set(null);
+    clearTimeout(this.previewTimer);
     this.urlKind.set('auto');
     this.alt.set('');
     this.decorative.set(false);
@@ -140,7 +158,31 @@ export class UiMediaPicker {
   }
 
 
+  /** Saisie de l'adresse : aperçu après 600 ms sans frappe. */
+  protected onUrlInput(value: string): void {
+    this.url.set(value);
+    clearTimeout(this.previewTimer);
+    this.previewTimer = setTimeout(() => this.setPreview(this.url()), 600);
+  }
+
+  private setPreview(url: string): void {
+    if (url !== this.previewUrl()) this.previewProblem.set(null);
+    this.previewUrl.set(url);
+  }
+
+  /** Échec de l'aperçu (adresse saisie uniquement). */
+  protected onPreviewFailed(reason: 'blocked' | 'error'): void {
+    if (this.tab() === this.urlTab()) this.previewProblem.set(reason);
+  }
+
+  /** Aperçu immédiat (sortie du champ, validation). */
+  protected flushPreview(): void {
+    clearTimeout(this.previewTimer);
+    this.setPreview(this.url());
+  }
+
   protected insert(): void {
+    this.flushPreview();
     this.submitted.set(true);
     const candidate = this.candidate();
     if (!candidate || (this.tab() === this.urlTab() && this.urlError()) || this.altError()) return;

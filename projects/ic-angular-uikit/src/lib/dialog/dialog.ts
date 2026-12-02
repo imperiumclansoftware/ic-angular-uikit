@@ -55,7 +55,7 @@ export class UiDialogFooter {}
       [attr.aria-labelledby]="title() ? titleId : null"
       (cancel)="onCancel($event)"
       (close)="onNativeClose()"
-      (mousedown)="pressedOnBackdrop = $event.target === dialog"
+      (mousedown)="onMouseDown($event, dialog)"
       (click)="onClick($event)"
     >
       <div class="ui-dialog__surface">
@@ -131,6 +131,15 @@ export class UiDialog {
   close(reason: UiDialogCloseReason = 'programmatic'): void {
     this.pendingReason = reason;
     this.dialogRef().nativeElement.close();
+  }
+
+  /**
+   * Mémorise si l'appui a commencé sur le fond. Méthode sans valeur de retour : une expression d'événement qui vaut
+   * `false` (comme l'affectation `pressedOnBackdrop = …`) fait appeler `preventDefault()` par Angular, ce qui
+   * empêchait de cliquer dans les champs du dialogue.
+   */
+  protected onMouseDown(event: MouseEvent, dialog: HTMLDialogElement): void {
+    this.pressedOnBackdrop = event.target === dialog;
   }
 
   protected onCancel(event: Event): void {

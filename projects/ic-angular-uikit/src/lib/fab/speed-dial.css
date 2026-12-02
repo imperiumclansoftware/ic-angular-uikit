@@ -31,7 +31,7 @@
   font-size: 1.5rem;
   cursor: pointer;
 }
-.ui-speed-dial__trigger--secondary { --_bg: var(--ui-color-neutral); --_bg-hover: var(--ui-color-neutral-hover); --_fg: var(--ui-color-on-neutral); }
+.ui-speed-dial__trigger--secondary { --_bg: var(--ui-color-secondary); --_bg-hover: var(--ui-color-secondary-hover); --_fg: var(--ui-color-on-secondary); }
 .ui-speed-dial__trigger--surface { --_bg: var(--ui-color-surface-raised); --_bg-hover: var(--ui-color-surface); --_fg: var(--ui-color-primary-text); }
 .ui-speed-dial__trigger:hover { background: var(--_bg-hover); }
 .ui-speed-dial__trigger:focus-visible { outline: 3px solid var(--ui-color-focus-ring); outline-offset: 3px; }

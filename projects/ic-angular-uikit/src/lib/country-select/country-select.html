@@ -1,0 +1,119 @@
+@if (label()) {
+  <label class="ui-field__label" [for]="inputId">
+    {{ label() }}
+    @if (isRequired()) {
+      <span class="ui-field__required" aria-hidden="true">*</span>
+    }
+  </label>
+}
+<!-- Clic sur le fond du champ : focus sur la saisie (la saisie reste l'élément interactif). -->
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+<div #control class="ui-field__control ui-cs__control" (click)="inputRef().nativeElement.focus()">
+  @if (multiple()) {
+    @for (country of selectedCountries(); track country.code) {
+      <span class="ui-cs__chip">
+        <ui-flag [code]="country.code" decorative />
+        <span class="ui-cs__chip-label">{{ country.name }}</span>
+        @if (!isDisabled()) {
+          <button type="button" class="ui-cs__chip-remove" [attr.aria-label]="'Retirer ' + country.name" (click)="remove(country.code); $event.stopPropagation()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        }
+      </span>
+    }
+  } @else if (single() && !searching()) {
+    <ui-flag class="ui-cs__lead" [code]="single()?.code" decorative />
+  } @else {
+    <svg class="ui-cs__lead ui-cs__search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+  }
+  <input
+    #input
+    class="ui-cs__input"
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    spellcheck="false"
+    aria-autocomplete="list"
+    [id]="inputId"
+    [value]="inputText()"
+    [placeholder]="placeholder() ?? (multiple() ? (selectedCodes().length ? 'Ajouter un pays…' : 'Rechercher des pays…') : 'Rechercher un pays…')"
+    [disabled]="isDisabled()"
+    [required]="isRequired() && !selectedCodes().length"
+    [attr.aria-label]="label() ? null : (ariaLabel() ?? null)"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="listId"
+    [attr.aria-activedescendant]="activeId()"
+    [attr.aria-invalid]="validation.state().status === 'invalid'"
+    [attr.aria-describedby]="messageId"
+    (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
+    (focus)="onFocusIn()"
+    (click)="openList()"
+  />
+  @if (clearable() && selectedCodes().length && !isDisabled()) {
+    <button type="button" class="ui-cs__btn" [attr.aria-label]="multiple() ? 'Retirer tous les pays' : 'Effacer le pays'" title="Effacer" (click)="clear(); $event.stopPropagation()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+  }
+  <button type="button" class="ui-cs__btn ui-cs__toggle" tabindex="-1" aria-hidden="true" [disabled]="isDisabled()" (click)="toggleList(); $event.stopPropagation()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+  </button>
+</div>
+<ui-field-message [messageId]="messageId" [state]="validation.state()" [hint]="hint()" />
+<span class="ui-cs__sr" aria-live="polite">{{ announcement() }}</span>
+
+<div
+  #list
+  class="ui-cs__list"
+  popover="manual"
+  role="listbox"
+  tabindex="-1"
+  [id]="listId"
+  [attr.aria-label]="label() ?? ariaLabel() ?? 'Pays'"
+  [attr.aria-multiselectable]="multiple() || null"
+>
+  @if (open()) {
+    @for (group of groups(); track group.id) {
+      @if (group.label) {
+        <div class="ui-cs__group" role="group" [attr.aria-labelledby]="baseId + '-g-' + group.id">
+          <div class="ui-cs__group-label" role="presentation" [id]="baseId + '-g-' + group.id">{{ group.label }}</div>
+          @for (country of group.options; track country.code) {
+            <ng-container *ngTemplateOutlet="optionTpl; context: { $implicit: country, group: group.id }" />
+          }
+        </div>
+      } @else {
+        @for (country of group.options; track country.code) {
+          <ng-container *ngTemplateOutlet="optionTpl; context: { $implicit: country, group: group.id }" />
+        }
+      }
+    }
+    @if (!resultCount()) {
+      <div class="ui-cs__empty" role="presentation">Aucun pays ne correspond à « {{ query() }} ».</div>
+    }
+  }
+</div>
+
+<ng-template #optionTpl let-country let-group="group">
+  <!-- Option de listbox : sélection à la souris ; le clavier passe par la saisie (aria-activedescendant). -->
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+  <div
+    class="ui-cs__option"
+    role="option"
+    [id]="optionId(group, country.code)"
+    [class.ui-cs__option--active]="activeCode() === country.code"
+    [attr.aria-selected]="isSelected(country.code)"
+    [attr.aria-disabled]="(limitReached() && !isSelected(country.code)) || null"
+    (mousedown)="$event.preventDefault()"
+    (click)="choose(country.code)"
+    (mouseenter)="activeCode.set(country.code)"
+  >
+    <ui-flag [code]="country.code" decorative />
+    <span class="ui-cs__option-name">{{ country.name }}</span>
+    @if (showCode()) {
+      <span class="ui-cs__option-code">{{ country.code }}</span>
+    }
+    @if (isSelected(country.code)) {
+      <svg class="ui-cs__check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+    }
+  </div>
+</ng-template>

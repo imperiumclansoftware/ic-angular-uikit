@@ -318,8 +318,8 @@ export class UiRichTextContent {}
         (click)="onContentClick($event)"
         (paste)="onPaste($event)"
         (drop)="onDrop($event)"
-        (dragstart)="dragInside = true"
-        (dragend)="dragInside = false"
+        (dragstart)="setDragInside(true)"
+        (dragend)="setDragInside(false)"
         (focus)="onEditableFocus()"
       ></div>
     </div>
@@ -425,6 +425,10 @@ export class UiRichTextEditor implements ControlValueAccessor {
   protected readonly canUndo = signal(false);
   protected readonly canRedo = signal(false);
   protected dragInside = false;
+  /** Méthode sans valeur de retour : `(dragend)="dragInside = false"` vaudrait `false` et ferait appeler `preventDefault()`. */
+  protected setDragInside(inside: boolean): void {
+    this.dragInside = inside;
+  }
 
   protected readonly blockOptions = computed<UiSelectOption<UiRichTextBlock>[]>(() =>
     this.blocks().map((value) => ({ value, label: BLOCK_LABELS[value] })),

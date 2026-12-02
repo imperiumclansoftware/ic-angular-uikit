@@ -177,6 +177,9 @@ function documentFunction(node, checker, file) {
     name: node.name.text,
     kind: 'function',
     description: docText(symbol, checker),
+    // Une fonction peut porter la page d'un dossier sans composant (@category, @pageTitle).
+    category: tags(symbol, 'category')[0],
+    pageTitle: tags(symbol, 'pageTitle')[0],
     file: relative(root, file),
     signature: `${node.name.text}${signature ? checker.signatureToString(signature, undefined, TYPE_FLAGS) : '()'}`,
     slots: [], cssProperties: [], inputs: [], outputs: [], models: [], properties: [], methods: [],
@@ -251,10 +254,13 @@ function generateApi() {
     const isMain = (e) => (e.kind === 'component' && e.name.toLowerCase() === mainName ? -1 : 0);
     group.entries.sort((a, b) => isMain(a) - isMain(b) || kindOrder[a.kind] - kindOrder[b.kind]);
     // Le composant principal du dossier porte la description de la page.
-    const main = group.entries.find((e) => e.kind === 'component') ?? group.entries[0];
+    const main = group.entries.find((e) => e.kind === 'component') ?? group.entries.find((e) => e.category) ?? group.entries[0];
     group.description = main?.description ?? '';
     group.category = main?.category ?? 'Autres';
-    group.title = main?.kind === 'component' ? main.name.replace(/^Ui/, '').replace(/([a-z])([A-Z])/g, '$1 $2') : group.title;
+    group.title = main?.pageTitle ?? (main?.kind === 'component' ? main.name.replace(/^Ui/, '').replace(/([a-z])([A-Z])/g, '$1 $2') : group.title);
+    // L'entrée qui porte la page passe en tête de la liste d'API.
+    if (main && main.kind !== 'component') group.entries.sort((a, b) => (b === main) - (a === main));
+    for (const entry of group.entries) delete entry.pageTitle;
   }
   return [...groups.values()].sort((a, b) => a.title.localeCompare(b.title));
 }

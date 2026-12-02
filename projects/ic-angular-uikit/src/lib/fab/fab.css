@@ -27,7 +27,7 @@
 }
 :host(.ui-fab--sm) { --_size: 2.5rem; }
 :host(.ui-fab--lg) { --_size: 4.5rem; }
-:host(.ui-fab--secondary) { --_bg: var(--ui-color-neutral); --_bg-hover: var(--ui-color-neutral-hover); --_fg: var(--ui-color-on-neutral); }
+:host(.ui-fab--secondary) { --_bg: var(--ui-color-secondary); --_bg-hover: var(--ui-color-secondary-hover); --_fg: var(--ui-color-on-secondary); }
 :host(.ui-fab--surface) { --_bg: var(--ui-color-surface-raised); --_bg-hover: var(--ui-color-surface); --_fg: var(--ui-color-primary-text); }
 :host(:hover) { background: var(--_bg-hover); box-shadow: 0 10px 24px rgb(0 0 0 / 0.26), 0 3px 6px rgb(0 0 0 / 0.18); }
 :host(:active) { box-shadow: 0 3px 8px rgb(0 0 0 / 0.2); }

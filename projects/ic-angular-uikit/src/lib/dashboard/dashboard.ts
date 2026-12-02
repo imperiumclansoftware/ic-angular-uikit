@@ -22,6 +22,7 @@ import {
 } from '@angular/core';
 import { uniqueId } from '../core/id';
 import { UiButton } from '../button/button';
+import { UiFlipCard, UiFlipCardBack, UiFlipCardFront, UiFlipCardToggle } from '../flip-card/flip-card';
 import { UiIcon } from '../icon/icon';
 import { UiSelect, UiSelectOption } from '../select/select';
 import { UiTextField } from '../text-field/text-field';
@@ -62,7 +63,7 @@ type DragMode = 'move' | 'resize';
  */
 @Component({
   selector: 'ui-dashboard-widget',
-  imports: [NgTemplateOutlet, NgComponentOutlet],
+  imports: [NgTemplateOutlet, NgComponentOutlet, UiFlipCard, UiFlipCardFront, UiFlipCardBack, UiFlipCardToggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ui-dashboard-widget',
@@ -77,7 +78,6 @@ type DragMode = 'move' | 'resize';
     <article
       class="ui-widget"
       [attr.aria-labelledby]="titleId"
-      [class.ui-widget--flipped]="ctx.flipped()"
       [class.ui-widget--selected]="selected()"
       [class.ui-widget--dragging]="dragging()"
     >
@@ -102,11 +102,9 @@ type DragMode = 'move' | 'resize';
         <div class="ui-widget__actions">
           @if (back) {
             <button
-              type="button"
               class="ui-widget__action"
+              [uiFlipCardToggle]="card"
               [attr.aria-label]="(ctx.flipped() ? 'Afficher le recto de ' : 'Afficher le verso de ') + title"
-              [attr.aria-pressed]="ctx.flipped()"
-              (click)="ctx.flip()"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M3 12a9 9 0 0 1 15.5-6.2L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16" /><path d="M3 21v-5h5" />
@@ -135,30 +133,27 @@ type DragMode = 'move' | 'resize';
         </div>
       </header>
 
-      <div class="ui-widget__flipper">
-        <div
-          class="ui-widget__face ui-widget__face--front"
-          [attr.inert]="back && ctx.flipped() ? '' : null"
-          [attr.tabindex]="scrollable().front ? 0 : null"
-          [attr.role]="scrollable().front ? 'group' : null"
-          [attr.aria-label]="scrollable().front ? title + (back ? ' (recto)' : '') : null"
-        >
+      <ui-flip-card
+        #card
+        class="ui-widget__flipper"
+        appearance="plain"
+        sizing="fill"
+        [frontLabel]="title + (back ? ' (recto)' : '')"
+        [backLabel]="title + ' (verso)'"
+        [flipped]="ctx.flipped()"
+        (flippedChange)="ctx.flip($event)"
+      >
+        <div uiFlipCardFront>
           @if (ctx.templates.front(); as front) {
             <ng-container [ngTemplateOutlet]="front" />
           }
         </div>
-        @if (back) {
-          <div
-            class="ui-widget__face ui-widget__face--back"
-            [attr.inert]="ctx.flipped() ? null : ''"
-            [attr.tabindex]="scrollable().back ? 0 : null"
-            [attr.role]="scrollable().back ? 'group' : null"
-            [attr.aria-label]="scrollable().back ? title + ' (verso)' : null"
-          >
+        <div uiFlipCardBack>
+          @if (back) {
             <ng-container [ngTemplateOutlet]="back" />
-          </div>
-        }
-      </div>
+          }
+        </div>
+      </ui-flip-card>
 
       @if (canEdit()) {
         <button
@@ -188,38 +183,6 @@ class UiDashboardWidgetFrame {
   readonly helpId = input('');
   protected readonly dashboard = inject(UiDashboard);
   protected readonly titleId = uniqueId('ui-widget-title');
-  /** Faces dont le contenu déborde : focalisables pour défiler au clavier. */
-  protected readonly scrollable = signal({ front: false, back: false });
-  private readonly host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
-
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-    afterNextRender(() => {
-      if (typeof ResizeObserver === 'undefined') return;
-      const check = () => {
-        const overflows = (selector: string) => {
-          const face = this.host.querySelector<HTMLElement>(selector);
-          return !!face && face.scrollHeight > face.clientHeight + 1;
-        };
-        const next = { front: overflows('.ui-widget__face--front'), back: overflows('.ui-widget__face--back') };
-        const current = this.scrollable();
-        if (next.front !== current.front || next.back !== current.back) this.scrollable.set(next);
-      };
-      // Taille du widget ou de son contenu modifiée → nouveau calcul.
-      const observer = new ResizeObserver(check);
-      const observeFaces = () => this.host.querySelectorAll('.ui-widget__face, .ui-widget__face > *').forEach((el) => observer.observe(el));
-      observeFaces();
-      const mutations = new MutationObserver(() => {
-        observeFaces();
-        check();
-      });
-      mutations.observe(this.host, { childList: true, subtree: true });
-      destroyRef.onDestroy(() => {
-        observer.disconnect();
-        mutations.disconnect();
-      });
-    });
-  }
 }
 
 /**

@@ -1,0 +1,58 @@
+:host {
+  --_s: var(--ui-avatar-size, 2.5rem);
+  --_tone: var(--ui-chart-1);
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--_s);
+  height: var(--_s);
+  border-radius: 50%;
+  background: var(--ui-avatar-bg, color-mix(in srgb, var(--_tone) 24%, var(--ui-color-surface)));
+  color: var(--ui-color-text);
+  font-weight: var(--ui-font-weight-bold);
+  line-height: 1;
+  vertical-align: middle;
+  user-select: none;
+}
+:host(.ui-avatar--xs) { --_s: var(--ui-avatar-size, 1.5rem); }
+:host(.ui-avatar--sm) { --_s: var(--ui-avatar-size, 2rem); }
+:host(.ui-avatar--lg) { --_s: var(--ui-avatar-size, 3.5rem); }
+:host(.ui-avatar--xl) { --_s: var(--ui-avatar-size, 5rem); }
+:host(.ui-avatar--rounded) { border-radius: calc(var(--_s) * 0.22); }
+:host(.ui-avatar--square) { border-radius: 2px; }
+:host(.ui-avatar--image) { background: var(--ui-color-neutral-subtle); }
+:host(.ui-avatar--tone-2) { --_tone: var(--ui-chart-2); }
+:host(.ui-avatar--tone-3) { --_tone: var(--ui-chart-3); }
+:host(.ui-avatar--tone-4) { --_tone: var(--ui-chart-4); }
+:host(.ui-avatar--tone-5) { --_tone: var(--ui-chart-5); }
+:host(.ui-avatar--tone-6) { --_tone: var(--ui-chart-6); }
+:host(.ui-avatar--tone-7) { --_tone: var(--ui-chart-7); }
+:host(.ui-avatar--tone-8) { --_tone: var(--ui-chart-8); }
+
+.ui-avatar__img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.ui-avatar__initials { font-size: calc(var(--_s) * 0.4); letter-spacing: 0.01em; }
+.ui-avatar__icon { width: 62%; height: 62%; color: var(--ui-color-text-muted); }
+
+/* Pastille de statut : anneau couleur de surface ; forme différente selon le statut (pas la couleur seule). */
+.ui-avatar__status {
+  --_d: max(0.5rem, calc(var(--_s) * 0.28));
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  width: var(--_d);
+  height: var(--_d);
+  border: 2px solid var(--ui-color-surface);
+  border-radius: 50%;
+}
+:host(.ui-avatar--rounded) .ui-avatar__status, :host(.ui-avatar--square) .ui-avatar__status { right: -2px; bottom: -2px; }
+.ui-avatar__status--online { background: var(--ui-color-success); }
+.ui-avatar__status--away { background: var(--ui-color-warning); }
+.ui-avatar__status--busy { background: var(--ui-color-danger); box-shadow: inset 0 0 0 calc(var(--_d) * 0.18) var(--ui-color-danger), inset 0 0 0 calc(var(--_d) * 0.5) var(--ui-color-surface); }
+.ui-avatar__status--offline { background: var(--ui-color-surface); box-shadow: inset 0 0 0 2px var(--ui-color-text-muted); }
+
+@media (forced-colors: active) {
+  :host { border: 1px solid CanvasText; }
+  .ui-avatar__status { forced-color-adjust: none; border-color: Canvas; }
+}

@@ -48,9 +48,9 @@
 :host(.ui-button--loading) { pointer-events: none; }
 
 :host(.ui-button--secondary) {
-  --_bg: var(--ui-color-neutral-subtle);
-  --_bg-hover: var(--ui-color-active);
-  --_fg: var(--ui-color-neutral-text);
+  --_bg: var(--ui-color-secondary-subtle);
+  --_bg-hover: var(--ui-color-secondary-subtle-hover);
+  --_fg: var(--ui-color-secondary-text);
 }
 :host(.ui-button--outline) {
   --_bg: transparent;

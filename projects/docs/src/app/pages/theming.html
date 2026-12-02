@@ -97,6 +97,10 @@
 
   <h2 id="custom">Créer un thème</h2>
   <p>
+    Le plus simple : le <a routerLink="/theme-generator">générateur de thème</a> crée un thème complet (clair et sombre, contrastes vérifiés) à
+    partir des couleurs d'un drapeau ou des vôtres, et explique comment installer le fichier. Vous pouvez aussi l'écrire à la main :
+  </p>
+  <p>
     Déclarez un nouveau jeu de valeurs sous un sélecteur d'attribut, puis déclarez-le auprès de <code class="doc-inline-code">provideUiKit</code>.
     Nommez les thèmes sombres <code class="doc-inline-code">…-dark</code> : <code class="doc-inline-code">ThemeService.isDark()</code> les reconnaît, et vos propres
     styles peuvent cibler tous les thèmes sombres avec <code class="doc-inline-code">[data-ui-theme$='dark']</code> (dark, season-dark, ocean-dark…).

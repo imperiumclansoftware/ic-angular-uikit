@@ -5,6 +5,82 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; nu
 
 ## [Non publié]
 
+## [0.5.0] — 2026-12-02
+
+### Ajouté
+
+- `ui-theme-builder` : générateur de thème — couleurs du drapeau d'un pays (couleurs mesurées sur flag-icons, part
+  de surface, suggestion principale / secondaire, échange) ou couleurs libres ; teinte des gris ; variantes claire
+  et / ou sombre ; aperçu avec les composants ; rapport de contraste WCAG AA et liste des ajustements ;
+  téléchargement du thème (`ui-theme-<nom>.css`) ou des jetons (JSON), copie du CSS, essai sur toute la page.
+- Génération par programme : `generateUiTheme()`, `uiThemeToCss()`, `uiThemeToJson()`, `flagThemeColors()`,
+  `UI_FLAG_COLORS`, outils de couleur (`hexToOklch`, `contrastRatio`, `fitContrast`…). Contrastes AA garantis :
+  texte ≥ 4,5:1 sur tous les fonds, contours et couleurs pleines ≥ 3:1 (vérifié sur les 250 drapeaux).
+- Thèmes : jetons `--ui-color-secondary`, `-hover`, `-subtle`, `-subtle-hover`, `-text`, `--ui-color-on-secondary`
+  (valeurs neutres par défaut, aspect inchangé) ; `provideUiKit({ systemThemes: { light, dark } })` : paire de thèmes
+  suivie en mode `system` ; `ThemeService.toggle()` passe de `x` à `x-dark` quand les deux sont déclarés.
+- `ui-avatar` : photo, initiales sur une teinte stable dérivée du nom (`avatarInitials()`, `avatarColorIndex()`),
+  ou icône ; repli sur les initiales si l'image ne se charge pas, image sans référent ; pastille de statut
+  (`online`, `away`, `busy`, `offline`, formes distinctes) lue avec le nom ; tailles `xs` à `xl`, formes `circle`,
+  `rounded`, `square`, `decorative`.
+- `ui-avatar-group` : avatars superposés, « +N » au-delà de `max`, nom accessible en une phrase.
+- `ui-list` + `ui-list-item` (`[uiListStart]`, `[uiListEnd]`) : listview — titre, description, méta ; modes
+  `static` (liste), `action` (ligne entière bouton ou lien, actions de fin cliquables à part) et `single` /
+  `multiple` (motif ARIA « listbox » : flèches, Origine / Fin, premières lettres, Maj + flèches, Ctrl + A ;
+  `[(value)]` ou formulaires) ; `divided`, `density`, `loading` (squelettes), `emptyText`.
+- `ui-flip-card` : carte à deux faces réutilisable (`[uiFlipCardFront]`, `[uiFlipCardBack]`), `[(flipped)]`,
+  `flip()` / `showFront()` / `showBack()`, `flipChange` ; bouton `button[uiFlipCardToggle]` dans la carte ou
+  ailleurs (`[uiFlipCardToggle]="carte"`, `aria-pressed`, `aria-controls`) ; retournement `horizontal` ou
+  `vertical`, hauteur du recto (verso qui défile, focalisable), de la plus grande face ou du conteneur, chaque face
+  défilant (`sizing` : `front`, `max`, `fill`), habillage
+  `outlined` / `elevated` / `plain` ; faces nommées, face cachée inerte, changement annoncé, focus déplacé vers la
+  face visible, que le retournement vienne d'un bouton, de `flip()` ou de la liaison `[flipped]` ; sans animation si
+  l'utilisateur le demande.
+- `ui-chart` : graphiques SVG sans dépendance — barres (groupées, empilées, horizontales), histogramme
+  (`histogramBins()`), courbes, aires, secteurs et anneau (au-delà de `maxSlices` parts, regroupement « Autres »).
+  Palette `--ui-chart-1…8` validée pour le daltonisme en clair et en sombre (la couleur suit la série) ; infobulle au
+  survol, parcours au clavier annoncé, légende pour masquer une série ; `exportAs()` : PNG à fond transparent, JPEG,
+  Excel (.xlsx), XML, JSON. Les images sont dessinées sur un canvas depuis la même géométrie que l'écran (aucune URL
+  `blob:`/`data:` à autoriser dans la CSP `img-src`), dans les couleurs du thème clair par défaut.
+- `ui-chart-card` : carte qui se retourne (construite sur `ui-flip-card`) — graphique au recto, tableau des données au verso (`[(flipped)]`), menu
+  d'export au clavier (`exportFormats`), face cachée inerte, sans animation si l'utilisateur le demande.
+- Export : `tableToXml()` (XML échappé, colonnes en attributs), `chartTable()`, `exportChartData()`,
+  `renderChartImage()`.
+- `ui-country-select` : sélecteur de pays (motif ARIA « combobox » + « listbox ») avec drapeaux ; recherche sans accents
+  sur le nom ou le code, noms dans la langue de `locale` (`Intl.DisplayNames`, aucune liste de noms embarquée) ;
+  choix unique (`'FR'`) ou multiple (puces, `maxSelected`) ; `preferred` (« Suggestions »), `groupByContinent`,
+  `countries` / `exclude`, `showCode` ; compatible `formControl` / `ngModel` / `[(value)]` et `Validators.required`.
+- `ui-flag` : drapeau d'un pays ou d'une entité (`eu`, `un`, `gb-eng`…), formes `rect` / `square` / `round`, nom
+  accessible en français ou `decorative`. Source au choix avec `provideUiFlags()` : `flagIconsCss()`
+  ([flag-icons](https://github.com/lipis/flag-icons), MIT — dépendance facultative à installer), `flagImages(url)` ou
+  `emojiFlags()` (défaut, sans dépendance).
+- Thèmes : jetons `--ui-chart-1…8` et `--ui-chart-on-1…8` (texte posé sur une couleur de série).
+- Données pays : `uiCountries(locale)`, `countryName`, `countryContinent`, `continentName`, `searchCountries`,
+  `normalizeCountryCode` (250 codes ISO 3166-1 alpha-2 + Kosovo, répartis par continent).
+
+### Modifié
+
+- Site de documentation : la CSP autorise les images et vidéos `https:` (`img-src 'self' data: https:`,
+  `media-src 'self' https:`), pour essayer le champ « Adresse » du sélecteur de médias avec des médias externes.
+- Variantes `secondary` de `uiButton`, `uiIconButton`, `uiFab` et `ui-speed-dial` : couleurs `--ui-color-secondary*`
+  (identiques aux précédentes dans les thèmes fournis).
+- `ui-dashboard` : les widgets à deux faces reposent sur `ui-flip-card` (mode `fill`). Comportement inchangé
+  (bouton de l'en-tête, faces qui défilent et deviennent focalisables), avec en plus l'annonce du changement de face
+  et le déplacement du focus quand il était sur la face qui disparaît. Les classes internes `.ui-widget__face*`
+  deviennent `.ui-flip-card__face*` ; les variables `--ui-widget-bg` et `--ui-widget-back-bg` restent valables.
+
+### Corrigé
+
+- `ui-dialog` : impossible de placer le curseur dans un champ (ou de sélectionner du texte) à la souris dans un
+  dialogue — tous les dialogues, dont le sélecteur de médias (champ « Adresse »). L'expression
+  `(mousedown)="pressedOnBackdrop = …"` valait `false` pour un clic dans le contenu, et Angular annulait alors
+  l'événement.
+- `ui-media-picker` : l'aperçu d'une adresse se charge après une pause de frappe (plus de requête vers un site tiers
+  à chaque caractère) ; une image refusée par la politique de sécurité du site (CSP) est signalée avec son domaine
+  et la directive à compléter (`img-src` / `media-src`), une adresse injoignable avec un conseil de vérification.
+- `ui-image` : une image refusée par la CSP est reconnue (événement `securitypolicyviolation`) : message dédié
+  (`blockedText`), pas de bouton Réessayer inutile ; `failed` indique la raison (`blocked` ou `error`).
+
 ## [0.4.0] — 2026-12-01
 
 ### Ajouté

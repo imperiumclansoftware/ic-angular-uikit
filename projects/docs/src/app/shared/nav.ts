@@ -58,6 +58,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { title: 'Prise en main', link: ['/'], keywords: 'prise en main installation démarrage getting started icônes', exact: true },
       { title: 'Thèmes', link: ['/theming'], keywords: 'thèmes light dark sombre clair jetons tokens couleurs theming' },
+      { title: 'Générateur de thème', link: ['/theme-generator'], keywords: 'générateur thème couleurs drapeau pays palette télécharger css personnaliser' },
       { title: 'Validation', link: ['/validation'], keywords: 'validation formulaires erreurs messages validators' },
       { title: 'Accessibilité', link: ['/accessibility'], keywords: 'accessibilité a11y wcag contraste clavier conception universelle' },
     ],
