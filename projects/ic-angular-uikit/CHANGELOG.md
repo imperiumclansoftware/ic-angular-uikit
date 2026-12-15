@@ -3,7 +3,27 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation [SemVer](https://semver.org/lang/fr/)
 (en 0.x, une version mineure peut contenir des changements incompatibles).
 
-## [Non publié]
+## [0.6.0] — 2026-12-15
+
+### Ajouté
+
+- `ui-map` : carte interactive (MapLibre GL JS, fourni par l'application et chargé à la demande) compatible
+  OpenStreetMap (`osmBasemap()`, tuiles raster) et Atlas (`atlasBasemap()`, tuiles vectorielles, styles `bright`,
+  `positron`, `dark-matter`, clé, langue ; variante sombre suivant le thème) ou tout style MapLibre
+  (`styleUrlBasemap()`). Points d'intérêt (`markers`) : boutons focalisables, panneau (titre, description,
+  coordonnées, `ng-template uiMapPopup`), `[(selected)]`, `fitMarkers`, liste accessible (`showList`) ; `mapClick`
+  pour en ajouter. Position courante (« Ma position », suivi `trackLocation`) : point et cercle de précision, sans
+  envoi de la position. Commandes de zoom dans un `ui-button-group`, gestes coopératifs, textes en français,
+  attribution affichée par Angular, erreurs explicites (MapLibre absent, WebGL, clé ou origine refusée).
+  `provideUiMap()`, `installUiMapWorkerPolicy()` (Trusted Types limitée au worker).
+- `ui-button-group` : groupe de boutons (`role="group"`) accolés ou espacés, en ligne ou en colonne, taille commune,
+  pleine largeur ; `uiButton` et `uiIconButton` s'y adaptent (coins partagés, boutons icônes carrés).
+
+### Modifié
+
+- Site de documentation : CSP `worker-src 'self'`, `img-src … blob:`, `connect-src` vers OpenStreetMap et Atlas,
+  Trusted Types `default` (worker MapLibre seulement) ; `Permissions-Policy: geolocation=(self)` ; fichiers `.mjs`
+  servis en `text/javascript` (nginx et serveur de développement).
 
 ## [0.5.0] — 2026-12-02
 

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, HostAttributeToken, booleanAttribute, computed, inject, input, model } from '@angular/core';
+import { UI_BUTTON_GROUP } from '../button-group/button-group-context';
 import { warnIfUnlabelled } from '../core/a11y';
 import { UiIcon } from '../icon/icon';
 import { UiLoader } from '../loader/loader';
@@ -31,7 +32,9 @@ export type UiIconButtonVariant = UiButtonVariant;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ui-icon-button',
-    '[class]': '"ui-icon-button--" + variant() + " ui-icon-button--" + size() + " ui-icon-button--" + shape()',
+    '[class]': '"ui-icon-button--" + variant() + " ui-icon-button--" + (group?.size() ?? size()) + " ui-icon-button--" + (group?.attached() ? "square" : shape())',
+    '[class.ui-icon-button--grouped]': 'group?.attached() ?? false',
+    '[class.ui-icon-button--grouped-vertical]': 'group?.orientation() === "vertical"',
     '[class.ui-icon-button--loading]': 'loading()',
     '[attr.aria-label]': 'accessibleName()',
     '[attr.title]': 'tooltip() && text() ? text() : null',
@@ -78,6 +81,8 @@ export class UiIconButton {
   readonly loading = input(false, { transform: booleanAttribute });
 
   private readonly loaderDefaults = inject(UiLoaderDefaults);
+  /** @internal Groupe de boutons parent. */
+  protected readonly group = inject(UI_BUTTON_GROUP, { optional: true });
   protected readonly loaderType = computed(() => compactLoaderType(undefined, this.loaderDefaults));
   /** Bouton bascule : `pressed` lié (même à `false`). */
   protected readonly toggle = computed(() => this.pressed() !== undefined);

@@ -1,6 +1,7 @@
 import { UiLoader } from '../loader/loader';
 import { UiLoaderDefaults, UiLoaderType, compactLoaderType } from '../loader/loader-config';
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input } from '@angular/core';
+import { UI_BUTTON_GROUP } from '../button-group/button-group-context';
 import { UiSize } from '../core/types';
 import { UiIcon } from '../icon/icon';
 
@@ -25,7 +26,10 @@ export type UiButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 's
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'ui-button',
-    '[class]': '"ui-button--" + variant() + " ui-button--" + size()',
+    '[class]': '"ui-button--" + variant() + " ui-button--" + effectiveSize()',
+    '[class.ui-button--grouped]': 'group?.attached() ?? false',
+    '[class.ui-button--grouped-vertical]': 'group?.orientation() === "vertical"',
+    '[class.ui-button--grouped-fill]': 'group?.fill() ?? false',
     '[class.ui-button--block]': 'block()',
     '[class.ui-button--loading]': 'loading()',
     '[class.ui-button--icon-only]': 'iconOnly()',
@@ -61,6 +65,10 @@ export class UiButton {
   /** Loader affiché avec `loading` (défaut : celui de l'application, voir `provideUiLoader`). */
   readonly loader = input<UiLoaderType>();
   private readonly loaderDefaults = inject(UiLoaderDefaults);
+  /** @internal Groupe de boutons parent. */
+  protected readonly group = inject(UI_BUTTON_GROUP, { optional: true });
+  /** @internal Taille effective (celle du groupe, sinon la sienne). */
+  protected readonly effectiveSize = computed(() => this.group?.size() ?? this.size());
   protected readonly loaderType = computed(() => compactLoaderType(this.loader(), this.loaderDefaults));
   /** Occupe toute la largeur disponible. */
   readonly block = input(false, { transform: booleanAttribute });

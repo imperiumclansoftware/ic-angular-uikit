@@ -15,7 +15,8 @@
   min-height: var(--_height);
   padding: 0 var(--_pad);
   border: 1px solid var(--_border);
-  border-radius: var(--ui-button-radius, var(--ui-radius-md));
+  --_radius: var(--ui-button-radius, var(--ui-radius-md));
+  border-radius: var(--_radius);
   background: var(--_bg);
   color: var(--_fg);
   font: inherit;
@@ -96,3 +97,16 @@
   --_fg: var(--ui-color-primary-text);
   box-shadow: inset 0 0 0 1px var(--ui-color-primary);
 }
+
+/* ---------- Dans un ui-button-group accolé : coins partagés ---------- */
+:host(.ui-button--grouped) { border-radius: 0; }
+:host(.ui-button--grouped:focus-visible) { z-index: 1; }
+:host(.ui-button--grouped:not(.ui-button--grouped-vertical):first-child) { border-start-start-radius: var(--_radius); border-end-start-radius: var(--_radius); }
+:host(.ui-button--grouped:not(.ui-button--grouped-vertical):last-child) { border-start-end-radius: var(--_radius); border-end-end-radius: var(--_radius); }
+:host(.ui-button--grouped:not(.ui-button--grouped-vertical):not(:first-child)) { margin-inline-start: 1px; }
+:host(.ui-button--grouped.ui-button--outline:not(.ui-button--grouped-vertical):not(:first-child)) { margin-inline-start: -1px; }
+:host(.ui-button--grouped-vertical:first-child) { border-start-start-radius: var(--_radius); border-start-end-radius: var(--_radius); }
+:host(.ui-button--grouped-vertical:last-child) { border-end-start-radius: var(--_radius); border-end-end-radius: var(--_radius); }
+:host(.ui-button--grouped-vertical:not(:first-child)) { margin-block-start: 1px; }
+:host(.ui-button--grouped-vertical.ui-button--outline:not(:first-child)) { margin-block-start: -1px; }
+:host(.ui-button--grouped-fill) { flex: 1 1 0; }

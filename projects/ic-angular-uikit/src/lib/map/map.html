@@ -1,0 +1,93 @@
+<div class="ui-map__frame" [style.--ui-map-height]="height()">
+  <!-- MapLibre y crée la région nommée (canevas focalisable, nom = ariaLabel) ; l'aide clavier lui est rattachée. -->
+  <div #container class="ui-map__canvas" [attr.aria-busy]="status() === 'loading' || null"></div>
+  <p class="ui-map__sr" [id]="helpId">Carte interactive : flèches pour la déplacer et + / − pour zoomer une fois la carte sélectionnée ; les points d'intérêt sont des boutons.</p>
+
+  @if (status() === 'loading') {
+    <div class="ui-map__overlay" aria-hidden="true"><ui-loader decorative size="2rem" /></div>
+  } @else if (status() === 'error') {
+    <div class="ui-map__overlay ui-map__overlay--error" role="alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" /></svg>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  @if (status() === 'ready') {
+    <ui-button-group class="ui-map__controls" ariaLabel="Commandes de la carte" orientation="vertical" size="sm">
+      <button uiIconButton variant="secondary" label="Zoom avant" (click)="zoomIn()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
+      <button uiIconButton variant="secondary" label="Zoom arrière" (click)="zoomOut()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14" /></svg>
+      </button>
+      @if (markers().length > 1) {
+        <button uiIconButton variant="secondary" label="Voir tous les points" (click)="showAll()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+        </button>
+      }
+      @if (locate()) {
+        <button uiIconButton variant="secondary" [label]="locating() ? 'Localisation en cours…' : 'Ma position'" [loading]="locating()" (click)="locateMe()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="7" /></svg>
+        </button>
+      }
+    </ui-button-group>
+  }
+
+  @if (selectedMarker(); as marker) {
+    <section
+      class="ui-map__popup"
+      [id]="popupId"
+      [attr.aria-labelledby]="popupId + '-title'"
+      [style.left.px]="popupAt()?.x ?? null"
+      [style.top.px]="popupAt()?.y ?? null"
+      [class.ui-map__popup--hidden]="!popupAt()"
+    >
+      <div class="ui-map__popup-head">
+        <h3 class="ui-map__popup-title" [id]="popupId + '-title'">{{ marker.title }}</h3>
+        <button uiIconButton size="sm" label="Fermer" (click)="closePopup(true)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+      @if (marker.description) {
+        <p class="ui-map__popup-text">{{ marker.description }}</p>
+      }
+      <p class="ui-map__popup-coords">{{ formatCoordinates(marker.lng, marker.lat) }}</p>
+      @if (popupTemplate(); as custom) {
+        <ng-container *ngTemplateOutlet="custom.template; context: { $implicit: marker }" />
+      }
+    </section>
+  }
+</div>
+
+<div class="ui-map__footer">
+  <span class="ui-map__attribution">
+    @for (a of activeBasemap().attribution; track a.text; let last = $last) {
+      @if (a.href) {
+        <a [href]="a.href" target="_blank" rel="noopener noreferrer">{{ a.text }}</a>
+      } @else {
+        {{ a.text }}
+      }
+      @if (!last) {
+        <span aria-hidden="true"> · </span>
+      }
+    }
+  </span>
+  @if (position(); as p) {
+    <span class="ui-map__position">Ma position : {{ positionText() }}</span>
+  }
+</div>
+@if (warning()) {
+  <p class="ui-map__warning" role="status">{{ warning() }}</p>
+}
+
+@if (showList() && markers().length) {
+  <section class="ui-map__list" [attr.aria-labelledby]="baseId + '-list'">
+    <h3 class="ui-map__list-title" [id]="baseId + '-list'">{{ listLabel() }} ({{ markers().length }})</h3>
+    <ui-list mode="action" density="compact" divided [ariaLabel]="listLabel()" (itemClick)="onListClick($event)">
+      @for (m of markers(); track m.id) {
+        <ui-list-item [value]="m.id" [title]="m.title" [description]="m.description ?? formatCoordinates(m.lng, m.lat)" />
+      }
+    </ui-list>
+  </section>
+}
+<span class="ui-map__sr" aria-live="polite">{{ announcement() }}</span>

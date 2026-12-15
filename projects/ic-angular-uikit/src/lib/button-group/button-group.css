@@ -1,0 +1,4 @@
+:host { display: inline-flex; flex-wrap: wrap; align-items: stretch; gap: var(--ui-space-2); vertical-align: middle; }
+:host(.ui-button-group--vertical) { flex-direction: column; flex-wrap: nowrap; }
+:host(.ui-button-group--attached) { flex-wrap: nowrap; gap: 0; }
+:host(.ui-button-group--fill) { display: flex; width: 100%; }

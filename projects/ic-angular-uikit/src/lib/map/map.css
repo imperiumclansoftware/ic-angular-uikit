@@ -1,0 +1,113 @@
+/* Styles non encapsulés (marqueurs créés hors gabarit) : tous préfixés « ui-map ». */
+.ui-map { display: block; min-width: 0; color: var(--ui-color-text); }
+.ui-map__frame {
+  position: relative;
+  height: var(--ui-map-height, 24rem);
+  overflow: hidden;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-surface-sunken);
+}
+.ui-map__canvas { position: absolute; inset: 0; }
+.ui-map__canvas .maplibregl-canvas:focus-visible { outline: 3px solid var(--ui-color-focus-ring); outline-offset: -3px; }
+.ui-map__overlay { position: absolute; inset: 0; display: grid; place-items: center; gap: var(--ui-space-2); padding: var(--ui-space-4); text-align: center; }
+.ui-map__overlay--error { align-content: center; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-sm); }
+.ui-map__overlay--error svg { width: 2rem; height: 2rem; }
+.ui-map__controls { position: absolute; top: var(--ui-space-3); right: var(--ui-space-3); z-index: 2; border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius-md); background: var(--ui-color-surface-raised); box-shadow: var(--ui-shadow-md); }
+.ui-map__controls svg { width: 1.05rem; height: 1.05rem; }
+
+/* Marqueurs (boutons) */
+.ui-map__marker {
+  --_tone: var(--ui-color-primary);
+  display: block;
+  width: 28px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
+}
+.ui-map__marker[data-tone='success'] { --_tone: var(--ui-color-success); }
+.ui-map__marker[data-tone='warning'] { --_tone: var(--ui-color-warning); }
+.ui-map__marker[data-tone='danger'] { --_tone: var(--ui-color-danger); }
+.ui-map__marker[data-tone='neutral'] { --_tone: var(--ui-color-neutral); }
+.ui-map__marker svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ui-map__marker-pin { fill: var(--_tone); stroke: var(--ui-color-surface); stroke-width: 1.5; }
+.ui-map__marker-dot { fill: var(--ui-color-surface); }
+.ui-map__marker:hover .ui-map__marker-pin, .ui-map__marker--selected .ui-map__marker-pin { stroke-width: 2.5; }
+.ui-map__marker--selected { z-index: 1; transform-origin: bottom center; }
+.ui-map__marker--selected svg { transform: scale(1.15); transform-origin: bottom center; }
+.ui-map__marker:focus-visible { outline: 3px solid var(--ui-color-focus-ring); outline-offset: 2px; border-radius: 4px; }
+
+/* Position de l'utilisateur */
+.ui-map__me {
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: var(--ui-color-primary);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 0 0 6px color-mix(in srgb, var(--ui-color-primary) 25%, transparent);
+  animation: ui-map-pulse 2s ease-in-out infinite;
+}
+@keyframes ui-map-pulse { 50% { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), 0 0 0 11px color-mix(in srgb, var(--ui-color-primary) 10%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .ui-map__me { animation: none; } }
+
+/* Panneau d'un point */
+.ui-map__popup {
+  position: absolute;
+  z-index: 3;
+  width: min(18rem, calc(100% - 2rem));
+  padding: var(--ui-space-3);
+  box-sizing: border-box;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-color-surface-raised);
+  box-shadow: var(--ui-shadow-lg);
+  font-size: var(--ui-font-size-sm);
+  transform: translate(-50%, calc(-100% - 44px));
+}
+.ui-map__popup--hidden { visibility: hidden; }
+.ui-map__popup-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ui-space-2); }
+.ui-map__popup-title { margin: 0; font-size: var(--ui-font-size-md); line-height: 1.3; }
+.ui-map__popup-text { margin: var(--ui-space-1) 0 0; }
+.ui-map__popup-coords { margin: var(--ui-space-1) 0 0; color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); font-variant-numeric: tabular-nums; }
+
+.ui-map__footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ui-space-1) var(--ui-space-4); margin-top: var(--ui-space-1); color: var(--ui-color-text-muted); font-size: var(--ui-font-size-xs); }
+.ui-map__attribution a { color: inherit; }
+.ui-map__attribution a:focus-visible { outline: 2px solid var(--ui-color-focus-ring); outline-offset: 2px; }
+.ui-map__position { font-variant-numeric: tabular-nums; }
+.ui-map__warning { margin: var(--ui-space-2) 0 0; padding: var(--ui-space-2) var(--ui-space-3); border-radius: var(--ui-radius-md); background: var(--ui-color-warning-subtle); color: var(--ui-color-warning-text); font-size: var(--ui-font-size-sm); }
+.ui-map__list { margin-top: var(--ui-space-3); }
+.ui-map__list-title { margin: 0 0 var(--ui-space-1); font-size: var(--ui-font-size-sm); }
+.ui-map__sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* MapLibre : éléments de base (si la feuille maplibre-gl.css n'est pas chargée, la carte reste utilisable). */
+/* Le conteneur reste en position absolue (MapLibre lui ajoute la classe maplibregl-map). */
+.ui-map .ui-map__canvas.maplibregl-map { position: absolute; inset: 0; overflow: hidden; }
+.ui-map .maplibregl-canvas-container { position: absolute; inset: 0; }
+.ui-map .maplibregl-canvas { position: absolute; left: 0; top: 0; }
+.ui-map .maplibregl-marker { position: absolute; top: 0; left: 0; will-change: transform; }
+.ui-map .maplibregl-cooperative-gesture-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ui-space-4);
+  background: rgb(0 0 0 / 0.45);
+  color: #ffffff;
+  font-size: var(--ui-font-size-md);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s 1s;
+}
+.ui-map .maplibregl-cooperative-gesture-screen.maplibregl-show { opacity: 1; transition: opacity 0.05s; }
+.ui-map .maplibregl-cooperative-gesture-screen .maplibregl-mobile-message { display: none; }
+@media (hover: none), (width <= 480px) {
+  .ui-map .maplibregl-cooperative-gesture-screen .maplibregl-desktop-message { display: none; }
+  .ui-map .maplibregl-cooperative-gesture-screen .maplibregl-mobile-message { display: block; }
+}

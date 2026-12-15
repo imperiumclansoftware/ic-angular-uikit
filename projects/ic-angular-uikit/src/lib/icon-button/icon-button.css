@@ -65,3 +65,13 @@
 }
 .ui-icon-button__badge--dot { min-width: 0.75rem; width: 0.75rem; height: 0.75rem; padding: 0; }
 @media (prefers-reduced-motion: reduce) { :host(:active) { transform: none; } }
+
+/* ---------- Dans un ui-button-group accolé : coins partagés ---------- */
+:host(.ui-icon-button--grouped) { --_radius: var(--ui-icon-button-radius, var(--ui-radius-md)); border-radius: 0; }
+:host(.ui-icon-button--grouped:focus-visible) { z-index: 1; }
+:host(.ui-icon-button--grouped:not(.ui-icon-button--grouped-vertical):first-child) { border-start-start-radius: var(--_radius); border-end-start-radius: var(--_radius); }
+:host(.ui-icon-button--grouped:not(.ui-icon-button--grouped-vertical):last-child) { border-start-end-radius: var(--_radius); border-end-end-radius: var(--_radius); }
+:host(.ui-icon-button--grouped:not(.ui-icon-button--grouped-vertical):not(:first-child)) { margin-inline-start: 1px; }
+:host(.ui-icon-button--grouped-vertical:first-child) { border-start-start-radius: var(--_radius); border-start-end-radius: var(--_radius); }
+:host(.ui-icon-button--grouped-vertical:last-child) { border-end-start-radius: var(--_radius); border-end-end-radius: var(--_radius); }
+:host(.ui-icon-button--grouped-vertical:not(:first-child)) { margin-block-start: 1px; }

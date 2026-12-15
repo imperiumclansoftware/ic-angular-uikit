@@ -84,10 +84,10 @@ export class Newsletter {
 | Catégorie | Composants |
 | --- | --- |
 | Mise en page | `ui-layout` + `ui-sidebar` (colonnes, rail, tiroir mobile), `ui-app-bar`, `ui-jumbotron` |
-| Actions | `uiButton` (7 variantes, icônes, chargement), `uiIconButton` (icône seule, bascule, pastille), `uiFab` (bouton flottant, étendu) + `ui-speed-dial`, `ui-toolbar`, `ui-context-menu` (clic droit, appui long, clavier) |
+| Actions | `uiButton` (7 variantes, icônes, chargement), `ui-button-group` (groupe de boutons), `uiIconButton` (icône seule, bascule, pastille), `uiFab` (bouton flottant, étendu) + `ui-speed-dial`, `ui-toolbar`, `ui-context-menu` (clic droit, appui long, clavier) |
 | Formulaires | `ui-text-field`, `ui-textarea`, `ui-select`, `ui-checkbox`, `ui-radio-group`, `ui-segmented-control` (choix unique ou multiple), `ui-switch`, `ui-date-field` (date, date et heure), `ui-date-range-field` (période), `ui-country-select` (pays, drapeaux), `ui-date-picker`, `ui-file-upload`, `ui-file-picker` (choix dans une bibliothèque), `ui-media-picker`, `ui-rich-text-editor` (WYSIWYG, médias) |
 | Navigation | `ui-menu` + `ui-submenu` (vertical / horizontal, multi-niveaux), `ui-tabs` (horizontaux / verticaux), `ui-stepper` (assistant en étapes), `ui-pager` (pagination) |
-| Affichage | `ui-avatar` + `ui-avatar-group` (photo, initiales, statut), `ui-list` (listview : affichage, actions, sélection), `ui-chart` + `ui-chart-card` (barres, histogramme, courbes, aires, secteurs, anneau ; verso en tableau, export PNG / JPEG / Excel / XML / JSON), `ui-calendar` (agenda), `ui-scheduler` (planning d'équipe), `ui-file-manager` (gestionnaire de fichiers), `ui-media-gallery` (galerie et visionneuse), `ui-chat` (conversation avec une IA), `ui-image` (préchargement et loader), `ui-media-player` (musique, vidéos, YouTube / Vimeo) + `ui-mini-player`, `ui-rich-text` (HTML riche nettoyé), `ui-badge`, `ui-card`, `ui-flip-card` (carte à deux faces), `ui-carousel`, `ui-dashboard`, `ui-flag` (drapeaux), `ui-icon`, `ui-org-chart`, `ui-ribbon`, `ui-table` (recherche, filtres, pagination, export CSV / Excel / JSON), `ui-season-effects` |
+| Affichage | `ui-map` (carte OpenStreetMap / Atlas, points d'intérêt, position), `ui-avatar` + `ui-avatar-group` (photo, initiales, statut), `ui-list` (listview : affichage, actions, sélection), `ui-chart` + `ui-chart-card` (barres, histogramme, courbes, aires, secteurs, anneau ; verso en tableau, export PNG / JPEG / Excel / XML / JSON), `ui-calendar` (agenda), `ui-scheduler` (planning d'équipe), `ui-file-manager` (gestionnaire de fichiers), `ui-media-gallery` (galerie et visionneuse), `ui-chat` (conversation avec une IA), `ui-image` (préchargement et loader), `ui-media-player` (musique, vidéos, YouTube / Vimeo) + `ui-mini-player`, `ui-rich-text` (HTML riche nettoyé), `ui-badge`, `ui-card`, `ui-flip-card` (carte à deux faces), `ui-carousel`, `ui-dashboard`, `ui-flag` (drapeaux), `ui-icon`, `ui-org-chart`, `ui-ribbon`, `ui-table` (recherche, filtres, pagination, export CSV / Excel / JSON), `ui-season-effects` |
 | Retours & superpositions | `ui-alert`, `ui-dialog`, `ui-loader` (loaders choisis globalement ou localement), `ui-progress` (barre, cercle, jauge, segments, empilée) |
 | Imperium | `ui-arabesque-frame`, `ui-banner-header`, `ui-section-divider`, `ui-branch-badge`, `ui-member-card`, `ui-event-card`, `ui-feed-post`, `ui-stat-block`, `ui-ornament`, `ui-framed-avatar` |
 
@@ -161,6 +161,41 @@ provideUiFlags(flagIconsCss()); // ou flagImages((code) => `/assets/flags/${code
 
 Les SVG sont servis par votre application (CSP `img-src 'self'`). Avec l'option `outputHashing` désactivée,
 le builder signale des fichiers homonymes (`un.svg`, `xk.svg`) : gardez `"outputHashing": "media"` au minimum.
+
+## Cartes
+
+`ui-map` affiche OpenStreetMap (tuiles raster) ou un serveur [Atlas](https://map.imperiumclan.fr) (tuiles
+vectorielles, styles clair et sombre), avec points d'intérêt et position courante. MapLibre GL JS n'est pas une
+dépendance de la librairie : installez-le et fournissez-le (il n'est chargé qu'à l'affichage d'une carte).
+
+```bash
+npm install maplibre-gl
+```
+
+```json
+"assets": [{ "glob": "maplibre-gl-worker.mjs", "input": "node_modules/maplibre-gl/dist", "output": "maplibre" }]
+```
+
+```ts
+// main.ts — avec une CSP Trusted Types : seule l'URL du worker est admise
+installUiMapWorkerPolicy('maplibre/maplibre-gl-worker.mjs');
+
+// app.config.ts
+provideUiMap({
+  loader: () => import('maplibre-gl'),
+  workerUrl: 'maplibre/maplibre-gl-worker.mjs',
+  basemap: atlasBasemap({ url: 'https://map.imperiumclan.fr', tileset: 'france', key: environment.atlasKey }), // ou osmBasemap()
+});
+```
+
+```html
+<ui-map ariaLabel="Lieux du clan" [markers]="lieux" fitMarkers showList (mapClick)="ajouter($event)" />
+```
+
+CSP : `worker-src 'self'`, `img-src … blob:`, `connect-src` vers le serveur de tuiles (`https://tile.openstreetmap.org`,
+votre Atlas), `trusted-types … default` ; servez `.mjs` en `text/javascript`. Géolocalisation : HTTPS et
+`Permissions-Policy: geolocation=(self)`. La clé Atlas est visible du navigateur : restreignez-la à vos origines dans la
+console Atlas. Tuiles OpenStreetMap : respectez leur politique d'usage (attribution, pas d'usage intensif).
 
 ## Formulaires et validation
 
