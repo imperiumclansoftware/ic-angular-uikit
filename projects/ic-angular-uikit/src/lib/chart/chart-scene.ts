@@ -208,7 +208,8 @@ function cartesianScene(input: UiChartSceneInput): UiChartScene {
 
   // Marges : libellés d'axe.
   const catLabelWidth = Math.max(...labels.map((l) => textWidth(l)));
-  const left = horizontal ? Math.min(width * 0.38, catLabelWidth + 10) : Math.max(...tickLabels.map((t) => textWidth(t))) + 10;
+  // Libellés tronqués à `left - 12` (8 px d'écart à l'axe + 4 de marge) : la gouttière leur laisse toute leur largeur.
+  const left = horizontal ? Math.min(width * 0.38, catLabelWidth + 14) : Math.max(...tickLabels.map((t) => textWidth(t))) + 10;
   const right = horizontal ? Math.max(8, textWidth(tickLabels[tickLabels.length - 1]) / 2) : 8;
   const top = 8;
   const bottom = 24;

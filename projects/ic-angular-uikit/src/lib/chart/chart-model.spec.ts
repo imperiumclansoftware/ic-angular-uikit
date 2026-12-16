@@ -21,6 +21,16 @@ describe('Graphiques : modèle', () => {
     expect(foldSlices(['A', 'B'], [1, 0]).labels).toEqual(['A']);
   });
 
+  it('barres horizontales : les libellés des catégories ne sont pas tronqués quand la place suffit', () => {
+    const scene = buildChartScene({
+      type: 'bar', horizontal: true, stacked: true, width: 600, height: 300, format,
+      labels: ['90+', '80–89', '70–79'], series: [{ name: 'Hommes', index: 0, values: [-1, -2, -3] }, { name: 'Femmes', index: 1, values: [1, 2, 3] }],
+    });
+    const texts = scene.shapes.filter((s) => s.kind === 'text').map((s) => (s as { text: string }).text);
+    expect(texts).toContain('80–89');
+    expect(texts.some((t) => t.endsWith('…'))).toBe(false);
+  });
+
   it('histogramme : classes et effectifs', () => {
     const h = histogramBins([12, 15, 21, 34, 38, 40], { binWidth: 10 });
     expect(h.labels).toEqual(['10–20', '20–30', '30–40']);

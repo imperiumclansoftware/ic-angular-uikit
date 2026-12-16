@@ -13,9 +13,12 @@
   display: flex;
   gap: var(--ui-space-1);
   overflow-x: auto;
+  /* overflow-x: auto rend aussi l'axe vertical défilable : rien ne doit dépasser en hauteur (sinon barre à droite). */
+  overflow-y: hidden;
   scrollbar-width: thin;
 }
-:host(.ui-tabs--line) > .ui-tabs__layout > .ui-tabs__list { border-bottom: 1px solid var(--ui-color-border); }
+/* Trait de base en ombre interne : peint sous les onglets, l'indicateur actif le recouvre sans déborder de la liste. */
+:host(.ui-tabs--line) > .ui-tabs__layout > .ui-tabs__list { box-shadow: inset 0 -1px 0 var(--ui-color-border); }
 :host(.ui-tabs--pills) > .ui-tabs__layout > .ui-tabs__list {
   padding: var(--ui-space-1);
   border-radius: var(--ui-radius-md);
@@ -51,7 +54,7 @@
 }
 :host > .ui-tabs__layout > .ui-tabs__list > .ui-tabs__tab:disabled { color: var(--ui-color-text-disabled); cursor: not-allowed; }
 
-:host(.ui-tabs--line) > .ui-tabs__layout > .ui-tabs__list > .ui-tabs__tab { margin-bottom: -1px; border-bottom: 2px solid transparent; }
+:host(.ui-tabs--line) > .ui-tabs__layout > .ui-tabs__list > .ui-tabs__tab { border-bottom: 2px solid transparent; }
 :host(.ui-tabs--line) > .ui-tabs__layout > .ui-tabs__list > .ui-tabs__tab--active {
   color: var(--ui-color-primary-text);
   border-bottom-color: var(--ui-color-primary);
@@ -91,7 +94,7 @@
   :host(.ui-tabs--vertical) > .ui-tabs__layout > .ui-tabs__panel { padding-top: 0; }
 
   :host(.ui-tabs--vertical.ui-tabs--line) > .ui-tabs__layout > .ui-tabs__list {
-    border-bottom: 0;
+    box-shadow: none;
     border-inline-end: 1px solid var(--ui-color-border);
     align-self: stretch;
   }

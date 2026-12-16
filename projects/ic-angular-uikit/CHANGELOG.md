@@ -3,6 +3,16 @@
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; numérotation [SemVer](https://semver.org/lang/fr/)
 (en 0.x, une version mineure peut contenir des changements incompatibles).
 
+## [0.6.1] — 2026-12-16
+
+### Corrigé
+
+- `ui-tabs` (variante `line`) : la liste des onglets n'affiche plus de barre de défilement verticale à droite
+  (l'indicateur de l'onglet actif dépassait d'un pixel sous la liste, défilable en hauteur à cause de
+  `overflow-x: auto`) ; le trait de base est une ombre interne et la liste ne défile plus qu'en largeur.
+- `ui-chart` (barres horizontales) : le plus long libellé de catégorie n'est plus tronqué quand la place suffit
+  (la gouttière gardait 2 px de moins que la largeur demandée par la troncature).
+
 ## [0.6.0] — 2026-12-15
 
 ### Ajouté
